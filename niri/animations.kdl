@@ -1,0 +1,32 @@
+// Kairo Desktop · Motion
+// A short entrance and a quicker exit keep repeated launches responsive.
+animations {
+    window-open {
+        duration-ms 220
+        curve "ease-out-cubic"
+    }
+    window-close {
+        duration-ms 160
+        curve "ease-out-quad"
+    }
+
+    // Ease into the next workspace without overshoot.
+    workspace-switch {
+        spring damping-ratio=1.0 stiffness=850 epsilon=0.0001
+    }
+    overview-open-close {
+        duration-ms 250
+        curve "ease-out-cubic"
+    }
+
+    // Critically damped springs settle without bouncing.
+    horizontal-view-movement {
+        spring damping-ratio=1.0 stiffness=850 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=1.0 stiffness=850 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=1.0 stiffness=850 epsilon=0.0001
+    }
+}

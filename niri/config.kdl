@@ -1,0 +1,19 @@
+//       __ __      _
+//      / //_/___ _(_)________
+//     / ,< / __ `/ / ___/ __ \
+//    / /| / /_/ / / /  / /_/ /
+//   /_/ |_\__,_/_/_/   \____/
+//
+//   K A I R O   D E S K T O P    /    N I R I
+
+// Kairo Desktop main config. Don't edit this file.
+// Put your own changes in ~/.config/kairo/niri-custom.kdl
+
+prefer-no-csd
+
+include "settings.kdl"
+include "animations.kdl"
+include "rules.kdl"
+include "keybinds.kdl"
+include "autostart.kdl"
+include optional=true "~/.config/kairo/niri-custom.kdl"

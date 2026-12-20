@@ -1,0 +1,25 @@
+{
+    "logo": {
+        "type": "none"
+    },
+    "display": {
+        "separator": "  ·  ",
+        "percent": {
+            "type": 1
+        }
+    },
+    "modules": [
+        { "type": "custom", "format": "  ╭────────────╮" },
+        { "type": "os",     "key": "  │  os       │" },
+        { "type": "wm",     "key": "  │  wm       │" },
+        { "type": "shell",  "key": "  │  sh       │" },
+        {
+            "type": "disk",
+            "key": "  │ 󰋊 disk     │",
+            "folders": "/"
+        },
+        { "type": "memory", "key": "  │  ram      │" },
+        { "type": "uptime", "key": "  │ 󰅐 uptime   │" },
+        { "type": "custom", "format": "  ╰────────────╯" }
+    ]
+}

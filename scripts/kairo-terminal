@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+
+set -e
+
+ROOT="$(cd -- "$(dirname -- "$(realpath "$0")")/.." && pwd)"
+
+exec kitty --config "$ROOT/kitty/kitty.conf" \
+    fish --no-config -C "source \"$ROOT/fish/config.fish\""

@@ -1,0 +1,23 @@
+screenshot-path "~/Pictures/Screenshots/screenshot_%Y-%m-%d_%H-%M-%S.png"
+
+layout {
+    always-center-single-column
+    center-focused-column "always"
+    gaps 16
+    focus-ring {
+        off
+        width 3
+    }
+    struts {
+        left 12
+        right 12
+    }
+}
+
+input {
+    focus-follows-mouse
+}
+
+hotkey-overlay {
+    skip-at-startup
+}

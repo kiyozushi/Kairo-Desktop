@@ -1,0 +1,26 @@
+// Kairo Desktop · Window rules
+// Match the 12 px corners on the bar islands.
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// Small system utilities can open without shifting the tiled columns.
+window-rule {
+    match app-id=r#"(?i)^(org\.pulseaudio\.)?pavucontrol$"#
+    match app-id=r#"(?i)^(blueman-manager|nm-connection-editor)$"#
+    open-floating true
+}
+
+// Keep picture-in-picture video close to the lower right edge.
+window-rule {
+    match title=r#"(?i)^picture[- ]in[- ]picture$"#
+    open-floating true
+    default-floating-position x=20 y=20 relative-to="bottom-right"
+}
+
+// Subtle transparency for inactive windows.
+window-rule {
+    match is-active=false
+    opacity 0.8
+}
