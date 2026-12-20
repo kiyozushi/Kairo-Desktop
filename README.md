@@ -1,51 +1,139 @@
-# Kairo Desktop
+<h1 align="center">Kairo Desktop</h1>
 
-A Niri and Quickshell desktop for Arch Linux and EndeavourOS. Kairo includes a
-themed Kitty terminal, a Fish prompt, Fastfetch, a launcher and six wallpapers.
+<p align="center">
+  A scrolling Wayland desktop for Arch Linux and EndeavourOS.<br>
+  Built with <strong>Niri</strong> and <strong>Quickshell</strong>.
+</p>
 
-## Getting started
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#first-login">First login</a> ·
+  <a href="#shortcuts">Shortcuts</a> ·
+  <a href="#customise">Customise</a> ·
+  <a href="#screen-sharing">Screen sharing</a>
+</p>
 
-Use a regular user account with Python 3, Git, sudo, pacman and systemd.
-Review the installer and preview the menu before installing.
+<table>
+<tr>
+  <td align="center" width="33%"><a href="wallpapers/Kairo-Midnight-1920x1080.png"><img src="wallpapers/Kairo-Midnight-1920x1080.png" alt="Kairo Midnight wallpaper"></a><br><strong>Midnight</strong></td>
+  <td align="center" width="33%"><a href="wallpapers/Kairo-Sakura-1920x1080.png"><img src="wallpapers/Kairo-Sakura-1920x1080.png" alt="Kairo Sakura wallpaper"></a><br><strong>Sakura</strong></td>
+  <td align="center" width="33%"><a href="wallpapers/Kairo-Aurora-1920x1080.png"><img src="wallpapers/Kairo-Aurora-1920x1080.png" alt="Kairo Aurora wallpaper"></a><br><strong>Aurora</strong></td>
+</tr>
+<tr>
+  <td align="center" width="33%"><a href="wallpapers/Kairo-Eclipse-1920x1080.png"><img src="wallpapers/Kairo-Eclipse-1920x1080.png" alt="Kairo Eclipse wallpaper"></a><br><strong>Eclipse</strong></td>
+  <td align="center" width="33%"><a href="wallpapers/Kairo-Frost-1920x1080.png"><img src="wallpapers/Kairo-Frost-1920x1080.png" alt="Kairo Frost wallpaper"></a><br><strong>Frost</strong></td>
+  <td align="center" width="33%"><a href="wallpapers/Kairo-Sunset-1920x1080.png"><img src="wallpapers/Kairo-Sunset-1920x1080.png" alt="Kairo Sunset wallpaper"></a><br><strong>Sunset</strong></td>
+</tr>
+</table>
+
+Right-click the **Kairo logo** to cycle through the six themes, or pick one from **Quick Settings → Themes**. The wallpaper fades into place, the bar changes colour and open Kairo terminals refresh their colours and Fish prompts. Kairo remembers your choice across logins.
+
+## Install
+
+Kairo adds a **separate login session**. You can switch back to your existing desktop at the login screen. Kairo runs its own Kitty, Fish and Fastfetch configuration without replacing your usual dotfiles.
+
+Start on an Arch-based system with `pacman`, systemd, Bash, Python 3, Git and sudo. Run the installer as your regular user.
 
 ```sh
 git clone https://github.com/kiyozushi/Kairo-Desktop.git
 cd Kairo-Desktop
 bash install.sh --preview
+```
+
+Use **↑ / ↓** to move, **Enter** to select and **Q** to quit. Preview mode lets you explore the menu without installing anything. When you're ready, review [install.sh](install.sh) and run the checks.
+
+```sh
 bash install.sh --check
 bash install.sh
 ```
 
-Choose **Install** and review the package list. The installer adds a per-user
-launcher in `/usr/local/bin` and a login entry in `/usr/share/wayland-sessions`.
-Choose **Kairo Desktop** at login. Kairo stores a private copy in
-`~/.local/share/kairo-desktop/Kairo-Dotfiles`. Edit personal Niri overrides in
-`~/.config/kairo/niri-custom.kdl`. The theme preference is in
-`~/.config/kairo-desktop/theme.ini` by default.
+1. Open **Choose theme**. **All themes** keeps your saved choice and defaults to Midnight on a fresh setup. Picking a specific theme sets the starting look. All six are included either way.
+2. Select **Install**, review the package list and type `INSTALL` to confirm. The installer requests sudo for missing system packages and the login files.
+3. Save your work, log out and select **Kairo Desktop** in your login manager.
 
-## Controls
+<details>
+<summary>Where does Kairo put its files?</summary>
 
-| Shortcut | Action |
+| Location | Purpose |
 | --- | --- |
-| Super + Q | Open Kairo Terminal |
-| Super + R | Open launcher |
-| Super + E | Open file manager |
-| Super + Mouse Wheel | Switch workspace |
-| Super + C | Close window |
-| Right-click Kairo logo | Cycle themes |
+| `~/.local/share/kairo-desktop/Kairo-Dotfiles/` | Installed copy of the desktop and wallpapers |
+| `~/.config/kairo-desktop/theme.ini` | Saved theme under the default config directory |
+| `~/.config/kairo/niri-custom.kdl` | Optional personal Niri settings |
+| `/usr/local/bin/kairo-session-<uid>` | Session launcher for your user ID |
+| `/usr/share/wayland-sessions/kairo-<uid>.desktop` | Login menu entry |
 
-Workspace transitions use a damped spring. Kairo uses the packaged
-`niri-session` to bring up the graphical session target for screen sharing.
-PipeWire, a working session manager and the GNOME desktop portal are required.
-On an older Kairo login, run `bash install.sh --fix-login` once and sign back in.
-The temporary `--share-now` option restarts the desktop portal on legacy sessions.
+</details>
 
-## Updates and removal
+## First login
 
-From this checkout, pull changes with `git pull --ff-only` and run
-`bash install.sh --update`. To remove Kairo from a different desktop session,
-run `bash install.sh --uninstall`. Backups, installed packages and preferences remain.
+- **Open an app** with a left-click on the Kairo logo or **Super + R**. Niri centres the focused column. Scroll with **Super** held down to switch workspaces.
+- **Open Kairo Terminal** with **Super + Q**. The Fish prompt shows your directory, Git branch, active theme and time. Run `kfetch` to refresh the system summary, including RAM and disk usage.
+- **Explore the bar** by clicking the clock for the calendar, the status icons for Quick Settings or the bell for notifications.
 
-Hardware support is experimental. Check `quickshell/Brightness.qml` for your
-backlight device and DDC bus before using brightness controls. Network, audio,
-power and Bluetooth controls use services already configured on the host.
+## Shortcuts
+
+| Keys | Action |
+| --- | --- |
+| **Super + Q** / **Super + B** / **Super + E** | Open Kairo Terminal / browser / Thunar |
+| **Super + R** | Toggle the launcher |
+| **Super + C** | Close the focused window |
+| **Super + A** / **Super + S** | Focus the column to the left / right |
+| **Super + Shift + A** / **Super + Shift + S** | Swap windows left / right |
+| **Super + Scroll** | Switch workspaces |
+| **Super + F** / **Super + Shift + F** | Maximise the column / toggle fullscreen |
+| **Alt + Tab** | Toggle the overview |
+| **Super + Shift + Arrow** | Focus another monitor |
+| **Super + Alt + Arrow** | Move the window to another monitor |
+| **Super + Alt + S** | Capture a selected area |
+| **Super + Alt + Shift + S** | Capture the screen |
+| **Super + Alt + R** | Reload the Niri configuration |
+
+Screenshots go to `~/Pictures/Screenshots/`. See [all keybindings](niri/keybinds.kdl).
+
+## Customise
+
+For personal Niri settings, create `~/.config/kairo/niri-custom.kdl`. Kairo loads it after the bundled settings. This file survives updates.
+
+For changes to the desktop itself, edit the source checkout and run `bash install.sh --update` to refresh the installed copy.
+
+| To change | Start here |
+| --- | --- |
+| Theme colours and wallpaper transitions | [Theme.qml](quickshell/Theme.qml) |
+| Bar and workspace indicator | [Bar.qml](quickshell/Bar.qml) |
+| Window placement and movement | [settings.kdl](niri/settings.kdl) · [animations.kdl](niri/animations.kdl) |
+| Terminal appearance and prompt | [kitty.conf](kitty/kitty.conf) · [fish_prompt.fish](fish/functions/fish_prompt.fish) |
+| System summary | [kairo-fetch.fish](fastfetch/kairo-fetch.fish) · [config.jsonc](fastfetch/config.jsonc) |
+
+> [!NOTE]
+> Brightness controls currently target `intel_backlight` and DDC bus `1`. Check your devices with `brightnessctl -l` and `ddcutil detect` before adapting [Brightness.qml](quickshell/Brightness.qml). Network, Bluetooth, audio and power controls depend on services configured on your system.
+
+## Screen sharing
+
+Kairo starts through `niri-session` so the graphical session and screen-sharing portal can start together. Discord screen sharing through **Vesktop** has been tested on EndeavourOS after logging out and back in.
+
+If the share picker never opens, check these services from a Kairo terminal.
+
+```sh
+systemctl --user is-active graphical-session.target pipewire.service wireplumber.service xdg-desktop-portal.service
+```
+
+With WirePlumber, expect four `active` lines. The installer includes the GNOME desktop portal. Your system needs a working PipeWire session.
+
+**Upgrading an older Kairo login?** Run `bash install.sh --fix-login` once from the checkout, then log out and select Kairo Desktop again. Fresh installs already include the fix.
+
+## Update or remove
+
+To update a clean clone, run these commands from the repository directory. The installer archives the previous installed copy before replacing it.
+
+```sh
+git pull --ff-only
+bash install.sh --update
+```
+
+To remove Kairo, log into another desktop and run the following from the checkout.
+
+```sh
+bash install.sh --uninstall
+```
+
+This archives the installed copy and removes the Kairo login entry and launcher. Installed packages, preferences and backups remain.
