@@ -38,11 +38,11 @@ tag = f"kairo-desktop-v1-{uid}\n"
 launcher = Path(f"/usr/local/bin/kairo-session-{uid}")
 desktop = Path(f"/usr/share/wayland-sessions/kairo-{uid}.desktop")
 packages = """niri quickshell awww fish kitty fastfetch thunar gvfs tumbler
-noto-fonts ttf-nerd-fonts-symbols-mono cantarell-fonts swaync brightnessctl
+noto-fonts ttf-nerd-fonts-symbols-mono cantarell-fonts swaync playerctl zenity brightnessctl
 ddcutil gammastep upower git procps-ng gawk ncurses xdg-utils gtk3
 xdg-desktop-portal-gtk xdg-desktop-portal-gnome""".split()
 themes = "Midnight Sakura Aurora Eclipse Frost Sunset".split()
-files = """fastfetch/config.jsonc fastfetch/kairo-fetch.fish fish/config.fish
+files = """fastfetch/config.jsonc fastfetch/kairo-fetch.fish fish/config.fish scripts/kairo-notify.py
 fish/functions/fish_prompt.fish fish/functions/kairo_terminal_colors.fish
 fish/functions/kairo_theme.fish kitty/kitty.conf scripts/kairo-terminal
 niri/animations.kdl niri/autostart.kdl niri/config.kdl niri/keybinds.kdl
@@ -98,7 +98,15 @@ if ! awww query >/dev/null 2>&1; then
     done
 fi
 if ! busctl --user list --acquired --no-legend | grep -q '^org[.]freedesktop[.]Notifications '; then
-    swaync &
+    export KAIRO_NOTIFY_DIR
+    if KAIRO_NOTIFY_DIR=$(mktemp -d "${XDG_RUNTIME_DIR:?}/kairo-notify.XXXXXX") &&
+       python3 "$root/scripts/kairo-notify.py"; then
+        swaync --config "$KAIRO_NOTIFY_DIR/config.json" --style "$KAIRO_NOTIFY_DIR/style.css" &
+        export KAIRO_NOTIFY_PID=$!
+        export KAIRO_NOTIFY_SCRIPT="$root/scripts/kairo-notify.py"
+    else
+        echo "Could not prepare Kairo notifications" >&2
+    fi
 fi
 exec qs -p "$root/quickshell"
 '''
@@ -522,9 +530,6 @@ def make_stage(stage):
         if rel=="quickshell/Theme.qml":
             s=prepare_choice(s)
             s=s.replace(".*Kairo-Dotfiles/fish/config[.]fish", ".*[.]local/share/kairo-desktop/Kairo-Dotfiles/fish/config[.]fish")
-        if rel=="quickshell/QuickSettings.qml":
-            s=s.replace('elif qs ipc -c hakuspace call notif count >/dev/null 2>&1; then echo haku; fi','fi')
-            s=s.replace('["qs", "ipc", "-c", "hakuspace", "call", "notif", "toggleDnd"]','["false"]')
         if rel=="quickshell/Bar.qml" and "KairoMark" not in s:
             stop("Bar.qml is missing KairoMark. Save the updated bar first.")
         if rel.endswith(".qml"):
@@ -549,6 +554,13 @@ def make_stage(stage):
 def validate(stage,write):
     for name in ("kairo-start","kairo-terminal"):
         run("bash","-n",stage/"scripts"/name)
+    import json
+    with tempfile.TemporaryDirectory() as runtime:
+        subprocess.run([sys.executable, stage/"scripts/kairo-notify.py"],
+                       env=dict(os.environ, KAIRO_NOTIFY_DIR=runtime), check=True)
+        widgets=json.loads((Path(runtime)/"config.json").read_text())["widget-config"]
+        if len(widgets["buttons-grid"]["actions"])!=8 or not (Path(runtime)/"style.css").stat().st_size:
+            stop("Incomplete notification layout.")
     if shutil.which("fish"):
         for path in stage.rglob("*.fish"):
             run("fish","--no-config","-n",path)

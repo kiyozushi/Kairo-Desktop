@@ -70,6 +70,26 @@ bash install.sh
 - **Open Kairo Terminal** with **Super + Q**. The Fish prompt shows your directory, Git branch, active theme and time. Run `kfetch` to refresh the system summary, including RAM and disk usage.
 - **Explore the bar** by clicking the clock for the calendar, the status icons for Quick Settings or the bell for notifications.
 
+## Notification centre
+
+Click the bell to open the panel. Kairo generates a private SwayNC configuration
+and stylesheet for each session. Your existing SwayNC files stay untouched.
+Switching themes recolours the panel and popups without restarting SwayNC.
+
+| Row | Left to right |
+| --- | --- |
+| 1 | Wi-Fi · Bluetooth · Night light · Mute speakers |
+| 2 | Mute microphone · Play or pause · Next theme · Overview |
+| 3 | Power menu · App launcher |
+
+Power opens a selection and confirmation dialog. The installer includes Zenity
+for this dialog and playerctl for compatible media players. Volume, brightness
+and Do Not Disturb sit below the buttons. Device controls need compatible hardware.
+
+If another service already owns desktop notifications at login, Kairo leaves it
+running. To check which service is active, run `busctl --user status org.freedesktop.Notifications`.
+The Kairo SwayNC command line includes both `--config` and `--style`.
+
 ## Shortcuts
 
 | Keys | Action |

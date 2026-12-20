@@ -81,6 +81,18 @@ Singleton {
     readonly property color muted: "#b6b4ca"
 
     Process {
+        id: notifyRefresh
+        command: ["python3", Quickshell.env("KAIRO_NOTIFY_SCRIPT") || "",
+                  Theme.current.accent, Theme.current.accent2,
+                  Theme.current.surface, Theme.current.line]
+    }
+
+    function refreshNotifications() {
+        if (Quickshell.env("KAIRO_NOTIFY_SCRIPT"))
+            notifyRefresh.running = true
+    }
+
+    Process {
         id: terminalRefresh
 
         command: [
@@ -128,6 +140,7 @@ Singleton {
 
         console.log("Kairo: Restored theme:", name)
 
+        refreshNotifications()
         wallpaperProcess.running = true
     }
 
@@ -141,6 +154,7 @@ Singleton {
 
         currentIndex = index
 
+        refreshNotifications()
         wallpaperProcess.running = true
 
         console.log("Kairo theme:", name)

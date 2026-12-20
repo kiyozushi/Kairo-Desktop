@@ -65,29 +65,55 @@ PanelWindow {
         }
     }
 
-    // SwayNC exposes a readable DND state. HakuSpace exposes only a toggle.
+    // The notification centre and Quick Settings share the same device state.
+    IpcHandler {
+        target: "kairoControls"
+
+        function state(action: string): bool {
+            switch (action) {
+            case "wifi": return Networking.wifiEnabled
+            case "bluetooth": return !!panel.adapter && panel.adapter.enabled
+            case "night": return night.running
+            case "sound": return Sound.muted
+            case "mic": return !!panel.mic && panel.mic.muted
+            default: return false
+            }
+        }
+
+        function activate(action: string): void {
+            switch (action) {
+            case "wifi":
+                if (Networking.wifiHardwareEnabled) Networking.wifiEnabled = !Networking.wifiEnabled
+                break
+            case "bluetooth":
+                if (panel.adapter) panel.adapter.enabled = !panel.adapter.enabled
+                break
+            case "night": night.running = !night.running; break
+            case "sound": Sound.toggleMute(); break
+            case "mic":
+                if (panel.mic) panel.mic.muted = !panel.mic.muted
+                break
+            case "theme": Theme.nextTheme(); break
+            }
+        }
+    }
+
     Process {
         id: focusProbe
-        command: ["sh", "-c",
-            "if pgrep -u $(id -u) -x swaync >/dev/null; then timeout 2 swaync-client -D; " +
-            "elif qs ipc -c hakuspace call notif count >/dev/null 2>&1; then echo haku; fi"]
+        command: ["timeout", "2", "swaync-client", "-D", "-sw"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const value = text.trim()
-                panel.focusBackend = value === "haku" ? "haku"
-                    : ["true", "false"].includes(value) ? "swaync" : ""
-                if (panel.focusBackend === "swaync") panel.quiet = value === "true"
+                panel.focusBackend = ["true", "false"].includes(value) ? "swaync" : ""
+                if (panel.focusBackend) panel.quiet = value === "true"
             }
         }
     }
     Process {
         id: focusToggle
-        command: panel.focusBackend === "swaync"
-            ? ["timeout", "2", "swaync-client", "-d"]
-            : ["qs", "ipc", "-c", "hakuspace", "call", "notif", "toggleDnd"]
+        command: ["timeout", "2", "swaync-client", "-d", "-sw"]
         onExited: (code, status) => {
             if (code !== 0) panel.hint("Focus unavailable")
-            else if (panel.focusBackend === "haku") panel.quiet = !panel.quiet
             else focusProbe.running = true
         }
     }
