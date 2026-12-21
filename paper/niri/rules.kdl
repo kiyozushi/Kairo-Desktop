@@ -1,0 +1,57 @@
+// Kairo Paper · Window rules
+// Paper window shape.
+window-rule {
+    geometry-corner-radius 0
+    clip-to-geometry true
+}
+
+// Small system utilities can open without shifting the tiled columns.
+window-rule {
+    match app-id=r#"(?i)^(org\.pulseaudio\.)?pavucontrol$"#
+    match app-id=r#"(?i)^(blueman-manager|nm-connection-editor)$"#
+    open-floating true
+}
+
+// Keep picture-in-picture video close to the lower right edge.
+window-rule {
+    match title=r#"(?i)^picture[- ]in[- ]picture$"#
+    open-floating true
+    default-floating-position x=20 y=20 relative-to="bottom-right"
+}
+
+window-rule {
+    match app-id="^kairo-paper-fetch$"
+    open-floating true
+    default-column-width { proportion 0.36; }
+    default-window-height { proportion 0.38; }
+    default-floating-position x=44 y=78 relative-to="top-right"
+}
+window-rule {
+    match app-id="^kairo-paper-files$"
+    open-floating true
+    default-column-width { proportion 0.36; }
+    default-window-height { proportion 0.25; }
+    default-floating-position x=44 y=64 relative-to="bottom-right"
+}
+window-rule {
+    match app-id="^kairo-paper-wave$"
+    open-floating true
+    default-column-width { proportion 0.19; }
+    default-window-height { proportion 0.26; }
+}
+
+// Full HD workspace. Leave room for the file manager below and Cava on the left.
+window-rule {
+    match app-id="^kairo-paper-fetch-hd$"
+    open-floating true
+    default-column-width { proportion 0.44; }
+    default-window-height { proportion 0.44; }
+    default-floating-position x=44 y=64 relative-to="top-right"
+}
+window-rule {
+    match app-id="^kairo-paper-wave-hd$"
+    open-floating true
+    default-column-width { proportion 0.17; }
+    default-window-height { proportion 0.26; }
+    default-floating-position x=815 y=190 relative-to="left"
+}

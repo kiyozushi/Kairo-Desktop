@@ -10,6 +10,18 @@ if [[ ! -x /usr/bin/python3 ]]; then
     echo 'Install Python first with sudo pacman -S --needed python' >&2
     exit 1
 fi
+
+# Direct edition selection.
+if [[ ${1:-} == --paper ]]; then
+    shift
+    exec /usr/bin/bash "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/paper/install.sh" "$@"
+fi
+
+if [[ ${1:-} == --desktop ]]; then
+    shift
+    export KAIRO_DIRECT_DESKTOP=1
+fi
+
 exec /usr/bin/python3 -I -u /dev/fd/3 "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" "$@" 3<<'PYTHON'
 import argparse, datetime, os, re, shutil, subprocess, sys, tempfile
 import select, termios, tty as terminal
@@ -149,6 +161,11 @@ preview = args.preview
 
 def tone(text, hexcolor, strong=False, bg=None):
     if not use_color: return str(text)
+    if hexcolor == white:
+        style = "1;39" if strong else "39"
+        return f"\033[{style}m{text}\033[0m"
+    if hexcolor == muted:
+        return f"\033[39m{text}\033[0m"
     rgb = lambda c: ";".join(str(n) for n in bytes.fromhex(c))
     style = ("1;" if strong else "") + "38;2;" + rgb(hexcolor)
     if bg: style += ";48;2;" + rgb(bg)
@@ -261,6 +278,56 @@ def nav(position,key,count):
 def option(index,label,focused,ink):
     marker=tone("❯ ",ink,True) if focused else "  "
     return marker+tone(index,ink,True)+"  "+tone(label,ink if focused else white,focused)
+
+def show_editions(position):
+    a,b,_,line=colors()
+    header("installer  /  select edition")
+    emit(tone("Choose your Kairo experience",white,True))
+    emit()
+
+    editions=[
+        ("1","Kairo Desktop","Modern / Dynamic"),
+        ("2","Kairo Paper","Retro / Expressive"),
+        ("Q","Exit","")
+    ]
+
+    rows=[]
+    for index,(number,label,hint) in enumerate(editions):
+        ink="df9da9" if index==1 else a
+        rows.append((
+            option(number,label,index==position,ink),
+            tone(hint,ink if index==position else muted)
+        ))
+
+    box(rows)
+    emit()
+    emit(tone("Both editions can coexist.",muted))
+    emit(tone("Each has its own login session.",muted))
+    emit()
+    emit(tone("↑ ↓ Move    Enter Select    Q Exit",muted))
+
+
+def edition_menu():
+    position=0
+    print("\033[?1049h\033[?25l",end="",flush=True)
+    try:
+        while True:
+            paint(show_editions,position)
+            key=keypress()
+
+            if key in ("q","quit","back","0"):
+                return None
+
+            if key in ("1","2"):
+                position=int(key)-1
+                continue
+
+            if key=="enter":
+                return ("desktop","paper",None)[position]
+
+            position=nav(position,key,3)
+    finally:
+        print("\033[?25h\033[?1049l",end="",flush=True)
 
 def show_menu(position):
     a,b,_,line=colors()
@@ -763,6 +830,19 @@ try:
     if args.uninstall and args.theme: parser.error("--theme does not apply to uninstall")
     action=next((key for key in ("check","install","update","uninstall") if getattr(args,key)),None)
     if action is None:
+        if interactive and not os.getenv("KAIRO_DIRECT_DESKTOP"):
+            edition=edition_menu()
+
+            if edition is None:
+                sys.exit(0)
+
+            if edition=="paper":
+                os.execv("/usr/bin/bash",[
+                    "bash",str(src/"paper/install.sh")
+                ]+(["--preview"] if preview else []))
+
+            last_screen=None
+
         action=menu() if interactive or preview else "check"
     if action: transaction(action)
 except (OSError,subprocess.CalledProcessError,EOFError,KeyboardInterrupt) as exc:

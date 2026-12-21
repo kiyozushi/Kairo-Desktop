@@ -1,0 +1,15 @@
+[mgr]
+cwd = { fg = "#a24b64" }
+hovered = { fg = "#faf7f7", bg = "#a24b64" }
+preview_hovered = { underline = true }
+border_style = { fg = "#a24b64" }
+
+[mode]
+normal_main = { fg = "#faf7f7", bg = "#a24b64", bold = true }
+normal_alt = { fg = "#a24b64", bg = "#faf7f7" }
+
+[filetype]
+rules = [
+    { url = "*/", fg = "#a24b64" },
+    { url = "*", fg = "#302c32" }
+]

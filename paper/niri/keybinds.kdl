@@ -1,0 +1,55 @@
+binds {
+    Mod+Shift+T repeat=false hotkey-overlay-title="Paper terminal" { spawn "sh" "-c" "$HOME/.local/share/kairo-paper/Kairo-Dotfiles/scripts/kairo-terminal floating"; }
+    Mod+Shift+V repeat=false hotkey-overlay-title="Visualizer" { spawn "sh" "-c" "$HOME/.local/share/kairo-paper/Kairo-Dotfiles/scripts/kairo-terminal visualizer"; }
+    Mod+Shift+E repeat=false hotkey-overlay-title="Yazi" { spawn "sh" "-c" "$HOME/.local/share/kairo-paper/Kairo-Dotfiles/scripts/kairo-terminal files"; }
+    // Applications
+    Mod+Q repeat=false hotkey-overlay-title="Open Kairo Terminal" {spawn "sh" "-c" "exec \"$HOME/.local/share/kairo-paper/Kairo-Dotfiles/scripts/kairo-terminal\"";}
+    Mod+B repeat=false hotkey-overlay-title="Open browser" {spawn "sh" "-c" "app=$(xdg-mime query default x-scheme-handler/https); case $app in ''|chatgpt.desktop) ;; *) gtk-launch \"$app\" && exit 0 ;; esac; if command -v firefox >/dev/null; then exec firefox; else exec chromium; fi";}
+    Mod+E repeat=false hotkey-overlay-title="Open file manager" {spawn "thunar";}
+    
+    Mod+C repeat=false hotkey-overlay-title="Close window" { close-window; }
+    
+
+    // Window sizing
+    Mod+F repeat=false hotkey-overlay-title="Maximize column" { maximize-column; }
+    Mod+Shift+F repeat=false hotkey-overlay-title="Fullscreen window" { fullscreen-window; }
+
+    // Move across columns and scroll through workspaces
+    Mod+A { focus-column-left; }
+    Mod+S { focus-column-right; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+
+    Mod+R repeat=false hotkey-overlay-title="Open launcher" {
+        spawn "sh" "-c" "qs ipc -p $HOME/.local/share/kairo-paper/Kairo-Dotfiles/quickshell call kairoLauncher toggle";
+    }
+
+    Mod+Alt+R hotkey-overlay-title="Reload config" {
+        spawn "niri" "msg" "action" "load-config-file";
+    }
+
+    Mod+Alt+S hotkey-overlay-title="Screenshot (select area)" { screenshot; }
+    Mod+Alt+Shift+S hotkey-overlay-title="Screenshot (screen)" { screenshot-screen; }
+
+    // Toggle the Paper floating layout
+    Mod+Shift+P repeat=false hotkey-overlay-title="Toggle Paper Layout" {
+        spawn "sh" "-c" "$HOME/.local/share/kairo-paper/Kairo-Dotfiles/scripts/kairo-layout";
+    }
+
+    Alt+Tab hotkey-overlay-title="Overview" { toggle-overview; }
+
+    Mod+Shift+Left { focus-monitor-left; }
+    Mod+Shift+Right { focus-monitor-right; }
+    Mod+Shift+Up { focus-monitor-up; }
+    Mod+Shift+Down { focus-monitor-down; }
+
+    Mod+Alt+Left { move-window-to-monitor-left; }
+    Mod+Alt+Right { move-window-to-monitor-right; }
+    Mod+Alt+Up { move-window-to-monitor-up; }
+    Mod+Alt+Down { move-window-to-monitor-down; }
+
+    Mod+Shift+A { swap-window-left; }
+    Mod+Shift+S { swap-window-right; }
+
+    Ctrl+Alt+Delete hotkey-overlay-title="Quit Niri" { quit; }
+}

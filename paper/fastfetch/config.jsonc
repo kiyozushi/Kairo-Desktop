@@ -1,0 +1,51 @@
+{
+  "logo": {
+    "type": "data",
+    "source": "$1 _        _\n$1| |____ _(_)_ _ ___\n$1| / / _` | | '_/ _ \\\n$1|_\\_\\__,_|_|_| \\___/\n$2 _ __  __ _ _ __  ___ _ _\n$2| '_ \\/ _` | '_ \\/ -_) '_|\n$2| .__/\\__,_| .__/\\___|_|\n$2|_|        |_|",
+    "color": {
+      "1": "38;5;241",
+      "2": "38;5;242"
+    },
+    "padding": {
+      "left": 1,
+      "right": 1
+    },
+    "position": "auto"
+  },
+  "display": {
+    "separator": "  →  "
+  },
+  "modules": [
+    {
+      "type": "os",
+      "key": "os",
+      "format": "{3}"
+    },
+    {
+      "type": "wm",
+      "key": "wm"
+    },
+    {
+      "type": "shell",
+      "key": "sh"
+    },
+    {
+      "type": "terminal",
+      "key": "tty"
+    },
+    {
+      "type": "uptime",
+      "key": "up"
+    },
+    {
+      "type": "colors",
+      "symbol": "circle",
+      "block": {
+        "range": [
+          0,
+          7
+        ]
+      }
+    }
+  ]
+}

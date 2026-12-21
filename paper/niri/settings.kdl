@@ -1,0 +1,37 @@
+screenshot-path "~/Pictures/Screenshots/screenshot_%Y-%m-%d_%H-%M-%S.png"
+
+layout {
+    always-center-single-column
+    center-focused-column "always"
+    gaps 20
+    border {
+        on
+        width 2
+        active-color "#b33d67"
+        inactive-color "#a48a94"
+    }
+    shadow {
+        on
+        draw-behind-window false
+        softness 0
+        spread 0
+        offset x=9 y=9
+        color "#352f33"
+    }
+    focus-ring {
+        off
+        width 3
+    }
+    struts {
+        left 12
+        right 12
+    }
+}
+
+input {
+    focus-follows-mouse
+}
+
+hotkey-overlay {
+    skip-at-startup
+}

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+
+workspace="$(niri msg --json workspaces | python3 -c '
+import json, sys
+print(next(w["id"] for w in json.load(sys.stdin) if w["is_focused"]))
+')"
+
+ids="$(niri msg --json windows | python3 -c '
+import json, sys, re
+workspace = int(sys.argv[1])
+for w in json.load(sys.stdin):
+    if w["workspace_id"] == workspace and re.fullmatch(
+        r"kairo-paper-(fetch|wave|files)(-hd)?",
+        w.get("app_id") or ""
+    ):
+        print(w["id"])
+' "$workspace")"
+
+if [[ -n "$ids" ]]; then
+    while IFS= read -r id; do
+        niri msg action close-window --id "$id"
+    done <<< "$ids"
+else
+    for window in floating visualizer files; do
+        "$ROOT/scripts/kairo-terminal" "$window" &
+    done
+fi

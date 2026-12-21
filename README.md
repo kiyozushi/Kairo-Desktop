@@ -1,17 +1,37 @@
 <h1 align="center">Kairo Desktop</h1>
 
 <p align="center">
-  A scrolling Wayland desktop for Arch Linux and EndeavourOS.<br>
+  Two distinct Wayland desktop experiences for Arch Linux and EndeavourOS.<br>
   Built with <strong>Niri</strong> and <strong>Quickshell</strong>.
 </p>
 
 <p align="center">
+  <a href="#editions">Editions</a> ·
   <a href="#install">Install</a> ·
   <a href="#first-login">First login</a> ·
   <a href="#shortcuts">Shortcuts</a> ·
   <a href="#customise">Customise</a> ·
   <a href="#screen-sharing">Screen sharing</a>
 </p>
+
+## Editions
+
+One repository. One installer. Two independent desktop experiences.
+
+| | Kairo Desktop | Kairo Paper |
+| --- | --- | --- |
+| Style | Modern / Dynamic | Retro / Expressive |
+| Interface | Rounded surfaces | Sharp borders and hard shadows |
+| Themes | Six integrated themes | Seven presets, automatic and custom |
+| Wallpapers | Integrated theme wallpapers | Dynamic wallpaper colour extraction |
+| Terminal | Integrated Kitty and Fish | Floating terminal layout |
+| File manager | Thunar | Thunar and optional Yazi |
+| Login session | Kairo Desktop | Kairo Paper |
+
+Both editions can coexist without replacing your existing desktop
+or each other's configuration.
+
+## Kairo Desktop
 
 <table>
 <tr>
@@ -28,9 +48,53 @@
 
 Right-click the **Kairo logo** to cycle through the six themes, or pick one from **Quick Settings → Themes**. The wallpaper fades into place, the bar changes colour and open Kairo terminals refresh their colours and Fish prompts. Kairo remembers your choice across logins.
 
+## Kairo Paper
+
+A retro-inspired desktop with sharp edges, hard shadows,
+expressive wallpapers and dynamic colour palettes.
+
+<table>
+<tr>
+  <td align="center" width="33%"><img src="paper/wallpapers/Midnight.png" alt="Paper Midnight"><br><strong>Midnight</strong></td>
+  <td align="center" width="33%"><img src="paper/wallpapers/Sakura.png" alt="Paper Sakura"><br><strong>Sakura</strong></td>
+  <td align="center" width="33%"><img src="paper/wallpapers/Aurora.png" alt="Paper Aurora"><br><strong>Aurora</strong></td>
+</tr>
+<tr>
+  <td align="center" width="33%"><img src="paper/wallpapers/Eclipse.png" alt="Paper Eclipse"><br><strong>Eclipse</strong></td>
+  <td align="center" width="33%"><img src="paper/wallpapers/Frost.png" alt="Paper Frost"><br><strong>Frost</strong></td>
+  <td align="center" width="33%"><img src="paper/wallpapers/Sunset.png" alt="Paper Sunset"><br><strong>Sunset</strong></td>
+</tr>
+</table>
+
+### Paper features
+
+- Automatic wallpaper colour extraction.
+- Seven colour presets: Midnight, Petal, Lilac, Seafoam, Ink, Frost and Honey.
+- Persistent custom themes and wallpaper gallery.
+- Live bar, terminal and Yazi colour synchronisation.
+- Theme-aware workspace indicators.
+- Independent multi-monitor bars and brightness controls.
+- Floating terminal layout with Fastfetch, Cava and Yazi.
+- Separate configuration and login session.
+- Bundled wallpapers for 1920x1080 and 1366x768 displays.
+
+Right-click the Kairo logo to cycle through themes and wallpapers,
+or open Quick Settings to choose your preferred appearance.
+
+### Inspiration
+
+Kairo Paper takes visual inspiration from
+[[BSPWM] Sharki by u/Live-Novel-2240](https://www.reddit.com/r/unixporn/comments/1ykyqx3/bspwm_sharki/).
+
+Optional Ellen Joe wallpaper:
+[Wallhaven](https://wallhaven.cc/w/jewlym).
+
+See the [dedicated Kairo Paper documentation](paper/README.md)
+for configuration and customisation.
+
 ## Install
 
-Kairo adds a **separate login session**. You can switch back to your existing desktop at the login screen. Kairo runs its own Kitty, Fish and Fastfetch configuration without replacing your usual dotfiles.
+Each Kairo edition adds its own **separate login session**. You can switch back to your existing desktop at the login screen. Kairo runs its own Kitty, Fish and Fastfetch configuration without replacing your usual dotfiles.
 
 Start on an Arch-based system with `pacman`, systemd, Bash, Python 3, Git and sudo. Run the installer as your regular user.
 
@@ -47,9 +111,10 @@ bash install.sh --check
 bash install.sh
 ```
 
-1. Open **Choose theme**. **All themes** keeps your saved choice and defaults to Midnight on a fresh setup. Picking a specific theme sets the starting look. All six are included either way.
-2. Select **Install**, review the package list and type `INSTALL` to confirm. The installer requests sudo for missing system packages and the login files.
-3. Save your work, log out and select **Kairo Desktop** in your login manager.
+1. Select **Kairo Desktop** or **Kairo Paper** from the edition selector.
+2. For Desktop, open **Choose theme**. **All themes** keeps your saved choice and defaults to Midnight on a fresh setup. Picking a specific theme sets the starting look. All six are included either way.
+3. Select **Install**, review the package list and type `INSTALL` to confirm. The installer requests sudo for missing system packages and the login files.
+4. Save your work, log out and select **Kairo Desktop** or **Kairo Paper** in your login manager.
 
 <details>
 <summary>Where does Kairo put its files?</summary>
@@ -63,6 +128,46 @@ bash install.sh
 | `/usr/share/wayland-sessions/kairo-<uid>.desktop` | Login menu entry |
 
 </details>
+
+### Direct edition commands
+
+You can bypass the edition selector using explicit commands.
+
+| Action | Desktop | Paper |
+| --- | --- | --- |
+| Check | `bash install.sh --check` | `bash paper/install.sh --check` |
+| Install | `bash install.sh --install` | `bash paper/install.sh --install` |
+| Update | `bash install.sh --update` | `bash paper/install.sh --update` |
+| Remove | `bash install.sh --uninstall` | `bash paper/install.sh --uninstall` |
+
+### Paper optional tools
+
+Install Paper with the optional Yazi file manager and Cava visualizer:
+
+```sh
+bash paper/install.sh --check --yazi --cava
+bash paper/install.sh --install --yazi --cava
+```
+
+For an existing Paper installation:
+
+```sh
+bash paper/install.sh --update --yazi --cava
+```
+
+### Paper configuration locations
+
+| Location | Purpose |
+| --- | --- |
+| `~/.local/share/kairo-paper/Kairo-Dotfiles/` | Installed Paper runtime |
+| `~/.local/share/kairo-paper/themes/` | Custom themes |
+| `~/.config/kairo-paper/niri-custom.kdl` | Personal Niri settings |
+| `/usr/local/bin/kairo-paper-session-<uid>` | Paper session launcher |
+| `/usr/share/wayland-sessions/kairo-paper-<uid>.desktop` | Paper login entry |
+
+The remaining sections describe the original Kairo Desktop.
+For Paper-specific shortcuts and configuration, see the
+[Paper README](paper/README.md).
 
 ## First login
 

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+
+set -e
+
+ROOT="$(cd -- "$(dirname -- "$(realpath "$0")")/.." && pwd)"
+
+opts=(--config "$ROOT/kitty/kitty.conf")
+case "${1:-}" in
+    floating|visualizer|files)
+        opts+=(-o confirm_os_window_close=0)
+        ;;
+esac
+# Decide at launch so a small panel remains usable alongside a 1080p display.
+hd=false
+if [[ ${1:-} == floating || ${1:-} == visualizer ]]; then
+    if niri msg -j focused-output 2>/dev/null | python3 -c '
+import json,sys
+try:
+    output=json.load(sys.stdin)
+    area=output.get("logical")
+    if not area:
+        area=output["modes"][output["current_mode"]]
+    sys.exit(0 if (area["width"],area["height"]) == (1920,1080) else 1)
+except (ValueError,KeyError,TypeError,IndexError,AttributeError):
+    sys.exit(1)
+'; then hd=true; fi
+fi
+case "${1:-}" in
+    floating)
+        if [[ $hd == true ]]; then
+            opts+=(--class kairo-paper-fetch-hd --override font_size=15)
+        else
+            opts+=(--class kairo-paper-fetch)
+        fi ;;
+    visualizer)
+        wave=kairo-paper-wave
+        if [[ $hd == true ]]; then wave=kairo-paper-wave-hd; fi
+        exec kitty "${opts[@]}" --class "$wave" cava -p "$ROOT/kitty/cava.conf" ;;
+    files)
+        export YAZI_CONFIG_HOME="$ROOT/yazi"
+        exec kitty "${opts[@]}" --class kairo-paper-files yazi ;;
+esac
+exec kitty "${opts[@]}" \
+    fish --no-config -C "source \"$ROOT/fish/config.fish\""
