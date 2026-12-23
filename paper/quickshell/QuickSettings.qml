@@ -1,4 +1,6 @@
 import QtQuick
+import QtQuick.Shapes
+import QtQuick.Controls.Basic as PaperControls
 import Quickshell.Io
 import Quickshell
 import Quickshell.Wayland
@@ -230,7 +232,7 @@ PanelWindow {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 contentWidth: width
-                contentHeight: 490 + savedGrid.implicitHeight
+                contentHeight: savedGrid.y + 20 + savedGrid.implicitHeight
                 onVisibleChanged: if (visible) contentY = 0
             Grid {
                 x: 13; y: 2; columns: 2; spacing: 8
@@ -304,9 +306,197 @@ PanelWindow {
                     QuickCaption { anchors.horizontalCenter: parent.horizontalCenter; text: "Save current…" }
                 }
             }
+
+            Row {
+                id: framingRow
+                enabled: !Theme.framingBusy
+                x: 13; y: 468; spacing: 5
+                visible: (Theme.current.selection || "").indexOf("saved:") === 0
+                Repeater {
+                    model: ["Position", "Reset", "Replace PNG"]
+                    QuickAction {
+                        required property int index
+                        required property string modelData
+                        width: [72, 55, 107][index]; height: 32
+                        label: modelData
+                        onTriggered: {
+                            panel.visible = false
+                            Theme.run(["position-x", "reset-x", "replace-png"][index])
+                        }
+                        QuickCaption { anchors.horizontalCenter: parent.horizontalCenter; text: parent.label }
+                    }
+                }
+            }
+            Item {
+                id: zoomBox
+                x: 13; y: 505; width: 244; height: 56
+                visible: framingRow.visible
+                readonly property int savedPercent: Theme.current.frameZoom || 100
+                readonly property string token: Theme.current.selection || ""
+                Text {
+                    text: "Zoom"
+                    color: Theme.text; font.bold: true; font.pixelSize: 13
+                }
+                Text {
+                    anchors.right: parent.right
+                    text: Theme.framingBusy ? "Applying…" : Math.round(zoomControl.value) + "%"
+                    color: Theme.accent; font.bold: true; font.pixelSize: 13
+                }
+                PaperControls.Slider {
+                    id: zoomControl
+                    y: 18; width: parent.width; height: 34
+                    from: 75; to: 150; stepSize: 1
+                    leftPadding: 0; rightPadding: 0
+                    enabled: zoomBox.visible && !Theme.framingBusy
+                    Accessible.name: "Wallpaper zoom"
+                    property string startToken: ""
+                    property bool movedByUser: false
+                    function syncValue() {
+                        if (!pressed) value = zoomBox.savedPercent
+                    }
+                    Component.onCompleted: syncValue()
+                    Connections {
+                        target: Theme
+                        function onCurrentChanged() { Qt.callLater(zoomControl.syncValue) }
+                        function onFramingBusyChanged() {
+                            if (!Theme.framingBusy) Qt.callLater(zoomControl.syncValue)
+                        }
+                    }
+                    onPressedChanged: {
+                        if (pressed) {
+                            startToken = zoomBox.token
+                            movedByUser = false
+                        } else if (enabled && movedByUser && startToken === zoomBox.token && Math.round(value) !== zoomBox.savedPercent) {
+                            Theme.run("zoom:" + startToken.slice(6) + ":" + Math.round(value))
+                        } else syncValue()
+                    }
+                    onMoved: movedByUser = true
+                    background: Rectangle {
+                        x: zoomControl.leftPadding
+                        y: (zoomControl.height-height)/2
+                        width: zoomControl.availableWidth; height: 4
+                        color: Theme.line
+                        Rectangle {
+                            width: zoomControl.visualPosition * parent.width
+                            height: parent.height; color: Theme.accent
+                        }
+                        Rectangle {
+                            x: (parent.width-14)/3 + 6; y: -3
+                            width: 2; height: 10; color: Theme.text
+                        }
+                    }
+                    handle: Rectangle {
+                        x: zoomControl.visualPosition*(zoomControl.availableWidth-width)
+                        y: (zoomControl.height-height)/2
+                        width: 14; height: 18; color: Theme.accent
+                        border.color: Theme.text
+                    }
+                }
+            }
+            Column {
+                id: workspacePicker
+                x: 13; y: 566; width: 244; spacing: 6
+                visible: framingRow.visible
+                enabled: !Theme.framingBusy
+                Item {
+                    width: 244; height: 30
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Workspace icon"
+                        color: Theme.text; font.bold: true; font.pixelSize: 13
+                    }
+                    QuickAction {
+                        anchors.right: parent.right
+                        width: 102; height: 30
+                        label: "+ Add icon"
+                        onTriggered: {
+                            const token = zoomBox.token
+                            if (!enabled || !token.startsWith("saved:")) return
+                            panel.visible = false
+                            Theme.run("icon:" + token.slice(6) + ":Import")
+                        }
+                        QuickCaption { anchors.horizontalCenter: parent.horizontalCenter; text: "+ Add icon" }
+                    }
+                }
+                Grid {
+                    columns: 3; spacing: 5
+                    Repeater {
+                        model: ["Auto", "Fins", "Celestial", "Midnight", "Sakura", "Aurora", "Eclipse", "Frost", "Sunset"]
+                        QuickAction {
+                            id: iconTile
+                            required property string modelData
+                            required property int index
+                            width: 78; height: 45
+                            label: ["Auto", "Fins", "Celestial", "Crescent", "Blossom", "Sparkles", "Eclipse", "Crystal", "Sunset"][index]
+                            active: (Theme.current.workspaceIcon || "Auto") === modelData
+                            Accessible.checkable: true
+                            Accessible.checked: active
+                            border.color: active || activeFocus ? Theme.accent : "transparent"
+                            onTriggered: {
+                                if (enabled && !active && zoomBox.token.startsWith("saved:"))
+                                    Theme.run("icon:" + zoomBox.token.slice(6) + ":" + modelData)
+                            }
+                            Text {
+                                visible: iconTile.index === 0
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 3; text: "A"; font.pixelSize: 17; font.bold: true; color: Theme.accent
+                            }
+                            Shape {
+                                visible: iconTile.index > 0
+                                x: 29; y: 4; width: 20; height: 20
+                                ShapePath {
+                                    fillColor: Theme.accent; strokeColor: "transparent"
+                                    fillRule: ShapePath.OddEvenFill
+                                    PathSvg {
+                                        path: Theme.workspaceMarks[iconTile.modelData] || "M2 12 Q5 8 4 2 Q12 3 16 12 Q13 11 10 12 Q8 13 6 12 Q4 11 2 12Z M1 15 Q3 13 6 15 T11 15 T17 15 V17 Q14 15 11 17 T6 17 T1 17Z"
+                                    }
+                                }
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: 26; text: iconTile.label; color: Theme.text
+                                font.pixelSize: 11; font.bold: iconTile.active
+                            }
+                        }
+                    }
+                }
+                Grid {
+                    visible: (Theme.current.userIcons || []).length > 0
+                    columns: 3; spacing: 5
+                    Repeater {
+                        model: Theme.current.userIcons || []
+                        QuickAction {
+                            id: userIcon
+                            required property var modelData
+                            width: 78; height: 45
+                            label: modelData.title
+                            active: Theme.current.workspaceIcon === modelData.id
+                            Accessible.checkable: true
+                            Accessible.checked: active
+                            border.color: active || activeFocus ? Theme.accent : "transparent"
+                            onTriggered: {
+                                if (enabled && !active && zoomBox.token.startsWith("saved:"))
+                                    Theme.run("icon:" + zoomBox.token.slice(6) + ":" + modelData.id)
+                            }
+                            Image {
+                                x: 29; y: 4; width: 20; height: 20
+                                source: userIcon.modelData.image
+                                fillMode: Image.PreserveAspectFit
+                                mipmap: true
+                            }
+                            Text {
+                                x: 3; y: 26; width: 72; text: userIcon.label
+                                textFormat: Text.PlainText; elide: Text.ElideRight
+                                horizontalAlignment: Text.AlignHCenter
+                                color: Theme.text; font.pixelSize: 11
+                            }
+                        }
+                    }
+                }
+            }
             Grid {
                 id: savedGrid
-                x: 13; y: 470; columns: 3; spacing: 5
+                x: 13; y: framingRow.visible ? workspacePicker.y + workspacePicker.implicitHeight + 10 : 470; columns: 3; spacing: 5
                 Repeater {
                     model: Theme.current.saved || []
                     QuickAction {
@@ -317,6 +507,7 @@ PanelWindow {
                         onTriggered: Theme.run("saved:" + modelData.id)
                         Image {
                             x: 3; y: 4; width: 72; height: 56
+                            cache: false
                             source: panel.choosing ? savedTile.modelData.image : ""
                             sourceSize: Qt.size(216,168)
                             fillMode: Image.PreserveAspectFit

@@ -81,13 +81,21 @@ expressive wallpapers and dynamic colour palettes.
 Right-click the Kairo logo to cycle through themes and wallpapers,
 or open Quick Settings to choose your preferred appearance.
 
+### Frame your own wallpaper
+
+Open **Quick Settings → Themes → Custom themes** and import a PNG or select a saved thumbnail.
+Use **Position** to shift a landscape image left or right and **Zoom** to scale it from 75% to 150%.
+Pick a **Workspace icon** below the slider. Switch themes and come back to restore your framing and icon.
+**Replace PNG** changes the image in the same gallery slot.
+
+Select a saved theme and click **+ Add icon** beside **Workspace icon**. Choose a still PNG up to 8 MiB and 4096 × 4096. Paper applies it immediately. Open Themes again to reuse it below the built-in icons. A simple transparent design works best at bar size. Paper keeps a small copy in `~/.local/share/kairo-paper/icons/` so the original can move.
+
+Paper ships with Midnight, Sakura, Aurora, Eclipse, Frost and Sunset. Your own images stay in your local gallery.
+
 ### Inspiration
 
 Kairo Paper takes visual inspiration from
 [[BSPWM] Sharki by u/Live-Novel-2240](https://www.reddit.com/r/unixporn/comments/1ykyqx3/bspwm_sharki/).
-
-Optional Ellen Joe wallpaper:
-[Wallhaven](https://wallhaven.cc/w/jewlym).
 
 See the [dedicated Kairo Paper documentation](paper/README.md)
 for configuration and customisation.

@@ -84,6 +84,11 @@ def remember(image,p,title):
     record={k:p[k] for k in keys+['preset','mode']}
     record.update(title=title[:40],source=digest(image))
     key=hashlib.sha256((title+record['source']).encode()).hexdigest()[:24]
+    meta=gallery/(key+'.json')
+    if meta.exists():
+        old=json.loads(meta.read_text())
+        for field in ('workspaceIcon','frameZoom'):
+            if field in old: record[field]=old[field]
     write(gallery/(key+'.png'),image.read_bytes())
     write(gallery/(key+'.json'),json.dumps(record).encode())
     return 'saved:'+key
@@ -135,7 +140,7 @@ def fitted(image,width,height,p):
             os.replace(out,target)
     return target
 
-def display(image,p):
+def display(image,p,percent=100):
     art=design(image)
     commands=[]
     for output,width,height in displays():
@@ -144,6 +149,7 @@ def display(image,p):
             if not file.is_file(): file=wall.parent/(art+'.png')
         else:
             file=fitted(image,width,height,p)
+        if percent!=100: file=zoom_file(file,width,height,percent)
         opts=['--outputs',output] if output else []
         commands.append(['awww','img',str(file),*opts,'--resize','fit','--filter','Lanczos3',
                         '--fill-color','fff6e9','--transition-type','fade','--transition-duration','0.55','--transition-fps','60'])
@@ -154,7 +160,7 @@ def apply(p,values,name,selection):
     a,s,i,l,h=values
     b='#67e8f9' if values==presets['Midnight'] else blend(i,a,.28)
     muted=blend(i,s,.27)
-    state=dict(selection=selection,design=design(wall),saved=[] if sys.argv[1]=="init" else entries(),name=name,accent=a,accent2=b,surface=s,line=l,shadow=h,text=i,
+    state=dict(selection=selection,workspaceIcon=workspace_icon(selection),userIcons=icon_list() if sys.argv[1]!="init" else [],frameZoom=paper_zoom(selection),design=design(wall),saved=[] if sys.argv[1]=="init" else entries(),name=name,accent=a,accent2=b,surface=s,line=l,shadow=h,text=i,
                muted=muted,card=blend(s,i,.075),image=wall.exists(),
                choices=[dict(name=k,accent=v[0]) for k,v in presets.items()])
     for file,mapping in [('niri/settings.kdl',{'active-color':a,'inactive-color':l,'color':h}),
@@ -194,11 +200,248 @@ rules = [
     write(profile,(json.dumps(p,indent=2)+'\n').encode())
     if sys.argv[1]!="init": print(json.dumps(state),flush=True)
 
+
+ICONS=('Fins','Celestial','Midnight','Sakura','Aurora','Eclipse','Frost','Sunset')
+
+icon_dir=gallery.parent/'icons'
+
+def icon_list():
+    result=[]
+    for f in sorted(icon_dir.glob('*.png')):
+        if not f.is_file() or f.is_symlink() or not re.fullmatch('[a-f0-9]{64}',f.stem): continue
+        try: title=f.with_suffix('.txt').read_text()[:36]
+        except (OSError,UnicodeError): title='Icon'
+        result.append(dict(id='png'+f.stem,title=title,image=f.as_uri()))
+    return result
+
+def known_icon(key):
+    return key in ICONS or (isinstance(key,str) and any(item['id']==key for item in icon_list()))
+
+def import_icon():
+    from PIL import Image
+    from io import BytesIO
+    dialog=subprocess.run(['zenity','--file-selection','--title=Add workspace icon','--file-filter=PNG | *.png *.PNG'],capture_output=True,text=True)
+    if dialog.returncode: return None
+    path=Path(dialog.stdout.rstrip(chr(10)))
+    if not path.is_file() or path.stat().st_size>8*1024**2:
+        raise ValueError('Choose a PNG up to 8 MiB.')
+    with Image.open(path,formats=['PNG']) as source:
+        if max(source.size)>4096 or source.is_animated:
+            raise ValueError('Choose a still PNG up to 4096 × 4096.')
+        image=source.convert('RGBA')
+    bounds=image.getchannel('A').getbbox()
+    if not bounds: raise ValueError('The icon is fully transparent.')
+    image=image.crop(bounds)
+    image.thumbnail((96,96),Image.Resampling.LANCZOS)
+    image.info.clear()
+    data=BytesIO()
+    image.save(data,format='PNG')
+    buf=data.getvalue()
+    key=hashlib.sha256(buf).hexdigest()
+    return key,buf,(' '.join(path.stem.split())[:36] or 'Icon')
+
+def workspace_icon(selection):
+    if not re.fullmatch(r'saved:[0-9a-f]{24}',selection or ''): return ''
+    try:
+        icon=json.loads((gallery/(selection[6:]+'.json')).read_text()).get('workspaceIcon')
+        return icon if known_icon(icon) else ''
+    except (OSError,ValueError,AttributeError):
+        return ''
+
+def set_icon(action,selection):
+    match=re.fullmatch(r'icon:([0-9a-f]{24}):([A-Za-z]+|png[0-9a-f]{64})',action)
+    if not match or 'saved:'+match[1]!=selection or (match[2] not in ('Auto','Import') and not known_icon(match[2])):
+        raise ValueError('Choose an icon for the current saved theme.')
+    meta=gallery/(match[1]+'.json')
+    old=meta.read_bytes()
+    stat=meta.stat()
+    times=(stat.st_atime_ns,stat.st_mtime_ns)
+    record=json.loads(old)
+    palette=root/'palette.json'
+    before=palette.read_bytes()
+    state=json.loads(before)
+    choice=match[2]
+    pending=None
+    if choice=='Import':
+        pending=import_icon()
+        if not pending: return
+        choice='png'+pending[0]
+    if palette.read_bytes()!=before or state.get('selection')!=selection or rotation(wall)[1]!=selection or meta.read_bytes()!=old:
+        raise ValueError('Wallpaper changed. Try again.')
+    if pending:
+        key,buf,title=pending
+        icon_dir.mkdir(parents=True,exist_ok=True)
+        target=icon_dir/(key+'.png')
+        if not target.exists():
+            write(target.with_suffix('.txt'),title.encode())
+            write(target,buf)
+    state['userIcons']=icon_list()
+    if choice=='Auto': record.pop('workspaceIcon',None)
+    else: record['workspaceIcon']=choice
+    state['workspaceIcon']=record.get('workspaceIcon','')
+    updated=json.dumps(record).encode()
+    write(meta,updated)
+    try:
+        os.utime(meta,ns=times)
+        if palette.read_bytes()!=before: raise ValueError('Theme changed. Try again.')
+        write(palette,json.dumps(state).encode())
+    except Exception:
+        if meta.read_bytes()==updated:
+            write(meta,old)
+            os.utime(meta,ns=times)
+        raise
+    print(json.dumps(state),flush=True)
+
+def paper_zoom(selection):
+    if not re.fullmatch(r'saved:[0-9a-f]{24}', selection or ''): return 100
+    try:
+        value=json.loads((gallery/(selection[6:]+'.json')).read_text()).get('frameZoom',100)
+        return value if type(value) is int and 75<=value<=150 else 100
+    except (ValueError,OSError,AttributeError): return 100
+
+def zoom_file(file,width,height,percent):
+    from PIL import Image,ImageOps,ImageFilter
+    if percent==100: return file
+    cache.mkdir(parents=True,exist_ok=True)
+    target=cache/f'zoom-{width}x{height}.png'
+    with Image.open(file) as src:
+        picture=src.convert('RGBA')
+        base=Image.new('RGB',picture.size,'#fff6e9')
+        base.paste(picture,mask=picture.getchannel('A'))
+    scale=min(width/base.width,height/base.height)*percent/100
+    size=(max(1,round(base.width*scale)),max(1,round(base.height*scale)))
+    scaled=base.resize(size,Image.Resampling.LANCZOS)
+    if size[0]<width or size[1]<height:
+        small=ImageOps.fit(base,(max(1,width//8),max(1,height//8)))
+        frame=small.filter(ImageFilter.GaussianBlur(5)).resize((width,height),Image.Resampling.BICUBIC)
+    else:
+        frame=Image.new('RGB',(width,height))
+    frame.paste(scaled,((width-size[0])//2,(height-size[1])//2))
+    with tempfile.TemporaryDirectory(dir=cache) as tmp:
+        out=Path(tmp)/'frame.png'
+        frame.save(out,compress_level=1)
+        os.replace(out,target)
+    return target
+
+def set_paper_zoom(action,selection,image,p):
+    match=re.fullmatch(r'zoom:([0-9a-f]{24}):([0-9]{2,3})',action)
+    if not match or 'saved:'+match[1]!=selection or not image:
+        raise ValueError('Select the saved wallpaper again.')
+    percent=int(match[2])
+    if not 75<=percent<=150: raise ValueError('Zoom must be 75–150%.')
+    meta=gallery/(match[1]+'.json')
+    original=meta.read_bytes()
+    record=json.loads(original)
+    stamp=meta.stat().st_mtime_ns
+    previous=paper_zoom(selection)
+    state=json.loads((root/'palette.json').read_text())
+    if state.get('selection')!=selection: raise ValueError('Wallpaper changed. Try again.')
+    try:
+        display(image,p,percent)
+        if rotation(wall)[1]!=selection or meta.read_bytes()!=original:
+            raise ValueError('Wallpaper changed. Try again.')
+        record['frameZoom']=percent
+        write(meta,json.dumps(record).encode())
+        os.utime(meta,ns=(stamp,stamp))
+        state['frameZoom']=percent
+        write(root/'palette.json',json.dumps(state).encode())
+    except Exception:
+        if meta.read_bytes()==json.dumps(record).encode():
+            write(meta,original)
+            os.utime(meta,ns=(stamp,stamp))
+        if rotation(wall)[1]==selection: display(wall,p,previous)
+        raise
+    print(json.dumps(state),flush=True)
+
+def adjust_saved(action, selection, image):
+    import time
+    from PIL import Image
+    if not re.fullmatch(r'saved:[0-9a-f]{24}',selection) or not image:
+        raise ValueError('Select a saved custom wallpaper first.')
+    key=selection[6:]
+    png=gallery/(key+'.png')
+    meta=gallery/(key+'.json')
+    data=json.loads(meta.read_text())
+    before=png.read_bytes()
+    if before!=image.read_bytes(): raise ValueError('Select the saved wallpaper again.')
+    original=gallery/'.framing'/key
+    original.mkdir(parents=True,exist_ok=True)
+    source=original/'base.png'
+    if not source.exists() or data.get('frameHash')!=digest(png):
+        write(source,before)
+        data['frameX']=0
+    offset=0
+    if action=='replace-png':
+        dialog=subprocess.run(['zenity','--file-selection','--title=Replace '+data['title'],'--file-filter=PNG | *.png *.PNG'],capture_output=True,text=True)
+        if dialog.returncode: return
+        choice=Path(dialog.stdout.rstrip('\n'))
+        with Image.open(choice,formats=['PNG']) as check: check.load()
+        after=choice.read_bytes()
+        if after==before: return
+    elif action=='position-x':
+        dialog=subprocess.run(['zenity','--scale','--title=Wallpaper position','--text=Shift as a percentage of image width. Negative moves left. The opposite edge stretches to fill.','--min-value=-25','--max-value=25','--step=1','--value='+str(data.get('frameX',0))],capture_output=True,text=True)
+        if dialog.returncode: return
+        offset=int(dialog.stdout.strip())
+        if not -25<=offset<=25: raise ValueError('Invalid offset')
+    if action!='replace-png':
+        after=source.read_bytes()
+        if offset:
+            with Image.open(source) as src: w,h=src.size
+            if w<h or w<32: raise ValueError('Position is available for landscape wallpapers.')
+            shift=round(w*abs(offset)/100)
+            # Stretch only a strip of the background. Keep subjects at original scale.
+            a,b=round(w*.65),round(w*.7875)
+            flip=['-flop'] if offset>0 else []
+            with tempfile.TemporaryDirectory(dir=original) as temp:
+                dest=Path(temp)/'result.png'
+                args=['magick',str(source)+'[0]',*flip]
+                for x,width in [(shift,a-shift),(a,b-a),(b,w-b)]:
+                    args.extend(['(','-clone','0','-crop',f'{width}x{h}+{x}+0','+repage'])
+                    if x==a: args.extend(['-resize',f'{width+shift}x{h}!'])
+                    args.append(')')
+                subprocess.run(args+['-delete','0','+append',*flip,str(dest)],check=True)
+                after=dest.read_bytes()
+    if png.read_bytes()!=before or wall.read_bytes()!=before or rotation(wall)[1]!=selection:
+        raise ValueError('Wallpaper changed while editing. Try again.')
+    if after==before:
+        if action=='reset-x' and paper_zoom(selection)!=100:
+            set_paper_zoom('zoom:'+key+':100',selection,image,json.loads(profile.read_text()))
+        return
+    backup=original/str(time.time_ns())
+    backup.mkdir()
+    oldmeta=meta.read_bytes()
+    oldbase=source.read_bytes()
+    write(backup/'previous.png',before)
+    write(backup/'theme.json',oldmeta)
+    if action=='replace-png': write(backup/'base.png',oldbase)
+    if action in ('reset-x','replace-png'): data['frameZoom']=100
+    data['frameX']=offset
+    data['frameHash']=data['source']=hashlib.sha256(after).hexdigest()
+    timestamp=meta.stat().st_mtime_ns
+    try:
+        if action=='replace-png': write(source,after)
+        write(png,after)
+        write(wall,after)
+        write(meta,json.dumps(data).encode())
+        os.utime(meta,ns=(timestamp,timestamp))
+        main('restore')
+    except BaseException:
+        write(png,before)
+        write(wall,before)
+        write(meta,oldmeta)
+        write(source,oldbase)
+        raise
+
+
 def main(action):
     p=json.loads(profile.read_text())
     image=wall if wall.exists() else None
     imported=False
     choices,selection=rotation(image) if action!='init' else ([], '')
+    if action.startswith('icon:'): return set_icon(action,selection)
+    if action.startswith('zoom:'): return set_paper_zoom(action,selection,image,p)
+    if action in ('position-x','reset-x','replace-png'):
+        return adjust_saved(action,selection,image)
     if action=='next':
         if not choices: return
         pos=choices.index(selection) if selection in choices else -1
@@ -253,9 +496,9 @@ def main(action):
     else: values,name=[p[k] for k in keys],'Custom'
     if action!='init':
         if image and action in ('pick','restore'):
-            display(image,p)
+            display(image,p,100 if imported else paper_zoom(selection))
             if imported:
-                selection=remember(image,p,'Ellen Joe' if image.stem=='wallhaven-jewlym' else image.stem)
+                selection=remember(image,p,image.stem)
             elif action=='restore' and not design(image) and not any(Path(gallery/(e['id']+'.png')).stat().st_size==image.stat().st_size and digest(gallery/(e['id']+'.png'))==digest(image) for e in entries()):
                 selection=remember(image,p,'Imported wallpaper')
             if action=='pick': write(wall,image.read_bytes())

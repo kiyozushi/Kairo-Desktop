@@ -11,15 +11,10 @@ PanelWindow {
     signal calendarRequested()
     readonly property var workspaces: allWorkspaces.filter(w => w.output === bar.screen.name).sort((a,b) => a.idx-b.idx)
     readonly property string styleName: "fins"
-    readonly property string motif: Theme.current.design || ""
-    readonly property var marks: ({
-        Midnight: "M13 1 A8.6 8.6 0 1 0 19 14 A8.4 8.4 0 0 1 13 1Z",
-        Eclipse: "M10 1 A9 9 0 1 0 10 19 A9 9 0 1 0 10 1 Z M10 3 A7 7 0 1 1 10 17 A7 7 0 1 1 10 3 Z M11 4 A6 6 0 1 0 11 16 A6 6 0 1 0 11 4Z",
-        Frost: "M10 0L17 9L10 20L3 9Z M10 3L6 9L10 16Z",
-        Aurora: "M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0Z M16 0L17 3L20 4L17 5L16 8L15 5L12 4L15 3Z",
-        Sakura: "M10 8C-1 -2 21 -2 10 8 M12 9C18 -4 26 16 12 9 M11 12C25 14 7 27 11 12 M9 12C13 27 -5 14 9 12 M8 9C-6 16 2 -4 8 9 M10 8.6A1.4 1.4 0 1 1 10 11.4A1.4 1.4 0 1 1 10 8.6Z",
-        Sunset: "M2 12A8 8 0 0 1 18 12Z M0 13H20V15H0Z M4 16H16V18H4Z"
-    })
+    readonly property string indicatorStyle: Theme.current.workspaceIcon ? "fins" : styleName
+    readonly property string motif: Theme.current.workspaceIcon === "Fins" ? "" : (Theme.current.workspaceIcon || Theme.current.design || "")
+    readonly property string customImage: (Theme.current.userIcons || []).find(item => item.id === Theme.current.workspaceIcon)?.image || ""
+    readonly property var marks: Theme.workspaceMarks
     readonly property bool showStats: true
     readonly property bool showBattery: true
     readonly property bool showSlider: false
@@ -113,8 +108,17 @@ PanelWindow {
                         scale: selected ? 1.14 : 0.92
                         Behavior on scale { NumberAnimation { duration: 190; easing.type: Easing.OutCubic } }
                         Behavior on opacity { NumberAnimation { duration: 150 } }
+                        Image {
+                            id: customBadge
+                            anchors.centerIn: parent
+                            width: 19; height: 19
+                            fillMode: Image.PreserveAspectFit
+                            mipmap: true
+                            source: bar.customImage
+                            visible: status === Image.Ready
+                        }
                         Shape {
-                            visible: bar.styleName === "fins" && !!bar.marks[bar.motif]
+                            visible: bar.indicatorStyle === "fins" && !!bar.marks[bar.motif]
                             anchors.centerIn: parent
                             width: 20; height: 20
                             ShapePath {
@@ -124,7 +128,7 @@ PanelWindow {
                             }
                         }
                         Shape {
-                            visible: bar.styleName === "fins" && !bar.marks[bar.motif]
+                            visible: bar.indicatorStyle === "fins" && !bar.marks[bar.motif] && !customBadge.visible
                             x: 4; y: 2; width: 19; height: 18
                             ShapePath {
                                 fillColor: badge.pigment; strokeColor: "transparent"
@@ -136,14 +140,14 @@ PanelWindow {
                             }
                         }
                         Rectangle {
-                            visible: bar.styleName === "dots" || bar.styleName === "bars"
+                            visible: bar.indicatorStyle === "dots" || bar.indicatorStyle === "bars"
                             anchors.centerIn: parent
-                            width: bar.styleName === "dots" ? 9 : (badge.selected ? 20 : 12)
-                            height: bar.styleName === "dots" ? 9 : 5
+                            width: bar.indicatorStyle === "dots" ? 9 : (badge.selected ? 20 : 12)
+                            height: bar.indicatorStyle === "dots" ? 9 : 5
                             radius: 5; color: badge.pigment
                         }
                         Text {
-                            visible: bar.styleName === "numbers"
+                            visible: bar.indicatorStyle === "numbers"
                             anchors.centerIn: parent; color: badge.pigment; font.family: bar.mono
                             text: bar.workspaces[badge.index + band.first]?.idx ?? ""
                         }

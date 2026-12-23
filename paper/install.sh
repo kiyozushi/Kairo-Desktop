@@ -33,7 +33,6 @@ collection=['Midnight', 'Sakura', 'Aurora', 'Eclipse', 'Frost', 'Sunset']
 paper_wall = parser.add_mutually_exclusive_group()
 paper_wall.add_argument("--paper",type=str.capitalize,choices=collection,help="Bundled Kairo wallpaper (first login defaults to Midnight)")
 paper_wall.add_argument("--solid",action="store_true",help="Clear wallpaper and use the profile surface")
-paper_wall.add_argument("--sharki",action="store_true",help="Fetch Wallhaven jewlym into the staged Paper installation")
 paper_wall.add_argument("--wallpaper",type=Path,help="Local PNG wallpaper for this installation")
 parser.add_argument("--profile",type=Path,help="JSON from Paper Studio (default paper.json)")
 args = parser.parse_args(sys.argv[2:])
@@ -505,27 +504,16 @@ def paper_wallpaper(stage,p):
         if not laptop.is_file() or not laptop.resolve().is_relative_to(src): stop("Missing laptop wallpaper "+name)
         (dest.parent/"1366x768").mkdir(exist_ok=True)
         shutil.copyfile(laptop,dest.parent/"1366x768"/original.name)
-    if args.sharki:
-        import urllib.request, urllib.error
-        url="https://w.wallhaven.cc/full/je/wallhaven-jewlym.png"
-        print("  Fetching Wallhaven jewlym for this local installation")
-        try:
-            with urllib.request.urlopen(url,timeout=20) as response:
-                if not response.geturl().startswith("https://w.wallhaven.cc/"): stop("Unexpected wallpaper host")
-                buf=response.read(32*1024**2+1)
-        except OSError as exc:
-            stop(f"Wallpaper download failed ({exc}). Save the original PNG from https://wallhaven.cc/w/jewlym and pass --wallpaper PATH instead.")
-    else:
-        f=args.wallpaper or live/"wallpapers/Kairo-Paper.png"
-        if args.paper or (not args.solid and args.wallpaper is None and not f.is_file() and not live.exists()):
-            name=args.paper or "Midnight"
-            print("  Kairo Paper wallpaper · "+name)
-            f=dest.parent/(name+".png")
-        if args.solid or (args.wallpaper is None and not f.is_file()):
-            print("  Solid background. Use --paper Midnight, --sharki or --wallpaper FILE for artwork.")
-            p["blank"]=True
-            return
-        with f.open("rb") as handle: buf=handle.read(32*1024**2+1)
+    f=args.wallpaper or live/"wallpapers/Kairo-Paper.png"
+    if args.paper or (not args.solid and args.wallpaper is None and not f.is_file() and not live.exists()):
+        name=args.paper or "Midnight"
+        print("  Kairo Paper wallpaper · "+name)
+        f=dest.parent/(name+".png")
+    if args.solid or (args.wallpaper is None and not f.is_file()):
+        print("  Solid background. Use --paper Midnight or --wallpaper FILE for artwork.")
+        p["blank"]=True
+        return
+    with f.open("rb") as handle: buf=handle.read(32*1024**2+1)
     if len(buf)>32*1024**2 or not buf.startswith(b"\x89PNG\r\n\x1a\n") or buf[12:16]!=b"IHDR" or buf[-8:-4]!=b"IEND":
         stop("Choose an original PNG under 32 MiB. No files installed.")
     dest.write_bytes(buf)
@@ -757,7 +745,7 @@ def transaction(action):
         stop("Installation requires an Arch-based system with pacman.")
     total=6 if write else 4
     active=chosen or saved_label()
-    print(credit,post,"Ellen Joe wallpaper · https://wallhaven.cc/w/jewlym",sep="\n")
+    print(credit,post,sep="\n")
     print("  Themes   Automatic · seven presets · Custom")
     print("  Startup ",active)
     if chosen:

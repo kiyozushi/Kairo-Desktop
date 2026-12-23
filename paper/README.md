@@ -6,7 +6,7 @@ An optional Kairo Desktop variant for EndeavourOS and Arch Linux. Keeps Niri, Qu
 
 Open Studio.html in a browser. Try 1366 × 768 or 1920 × 1080, choose fins, bars, dots or numbers, and change the frame, palette, bar, window spacing and terminal. The preview uses sample data. Tiling gaps apply to tiled windows, while the demonstration uses floating windows.
 
-Use **Preview Sharki** to request the image from Wallhaven, or **Choose PNG** to load a local file. Automatic samples local PNGs as soon as they load. The online Ellen Joe preview uses Midnight until installation because cross-origin previews can block pixel reads. For a closer preview, select the downloaded PNG locally. Browser resampling may differ slightly from Pillow. This stays on your device. Save paper.json and keep your PNG separately. Wallpaper and optional package choices appear in the suggested commands, not in the JSON. If the browser changes the downloaded name or path, adjust the command.
+Use **Choose PNG** to preview a local file. Automatic mode samples its colours on your device. Browser resampling may differ slightly from Pillow. This stays on your device. Save paper.json and keep your PNG separately. Wallpaper and optional package choices appear in the suggested commands, not in the JSON. If the browser changes the downloaded name or path, adjust the command.
 
 Extract the ZIP and open a terminal in Kairo-Paper. Run as a regular user. This tests a temporary copy without installing anything.
 
@@ -24,23 +24,16 @@ bash install.sh --install
 
 Use `--paper Sakura` to start with another design. Updates retain the current background unless you explicitly choose one.
 
-### Optional Ellen Joe background
+### Use your own wallpaper
 
-The [wallpaper linked by the original poster](https://wallhaven.cc/w/jewlym) is a separate third-party work. Ellen Joe is optional and excluded from the ZIP. The six included Kairo wallpapers are AI-assisted Paper adaptations of the original Kairo set. Its authorship and redistribution terms are unverified. Obtain permission before shipping it in a public release. Use this to request the original PNG directly from Wallhaven for local use.
-
-```fish
-bash install.sh --check --sharki
-bash install.sh --install --sharki
-```
-
-If direct loading fails, download the PNG from the source page or use your own under 32 MiB. Example using a custom palette from Studio and the downloaded PNG, with no network fetch for the background
+The six bundled designs are AI-assisted adaptations of the original Kairo set. For a personal image, use **Import PNG** after login or pass a local file during installation.
 
 ```fish
-bash install.sh --check --profile ~/Downloads/paper.json --wallpaper ~/Downloads/wallhaven-jewlym.png
-bash install.sh --install --profile ~/Downloads/paper.json --wallpaper ~/Downloads/wallhaven-jewlym.png
+bash install.sh --check --wallpaper ~/Pictures/wallpaper.png
+bash install.sh --install --wallpaper ~/Pictures/wallpaper.png
 ```
 
-Use --solid instead of --sharki for a plain background. Fresh installations use Midnight. Install asks for confirmation and uses sudo for missing system packages and the new per-account launcher and login entry. Cancel before confirming to leave the machine unchanged. Log out and choose **Kairo Paper** from your display manager. Use your normal Kairo Desktop entry to go back. Do not run both sessions at the same time under one account. They share system and user services.
+Use `--solid` for a plain background. Fresh installations use Midnight. Install asks for confirmation and uses sudo for missing system packages and the new per-account launcher and login entry. Cancel before confirming to leave the machine unchanged. Log out and choose **Kairo Paper** from your display manager. Use your normal Kairo Desktop entry to go back. Do not run both sessions at the same time under one account. They share system and user services.
 
 ## Full HD terminal
 
@@ -74,7 +67,24 @@ The floating windows open on demand. Position and size depend on Niri and the di
 Open **Quick Settings → Themes → Custom themes → Import PNG** to select a PNG up to 32 MiB and 40 megapixels. Paper saves a local copy for both monitors. Portraits are fitted on the left below the bar with ImageMagick. The original stays intact.
 
 Use **Save current…** to name a wallpaper and its colour settings. Selecting its thumbnail restores that combination. Saved themes live in ~/.local/share/kairo-paper/themes/ outside the installation. Saving the same name with the same image updates its settings. The default workspace indicators follow the six Paper designs and use fins for personal images. Dots, numbers and bars remain available in Studio.
- Use Paper’s picker to trigger colour changes. External wallpaper commands bypass it.
+
+### Frame a saved theme
+
+Select a saved thumbnail under **Quick Settings → Themes → Custom themes**. The controls appear above the gallery.
+
+- **Position** moves a landscape wallpaper up to 25% left or right. Negative values move it left.
+- **Zoom** ranges from 75% to 150%. Release the slider to apply it.
+- **Reset** restores the current image’s position and 100% zoom. Your icon stays selected.
+- **Replace PNG** keeps the gallery slot and icon, then resets framing for the new image.
+- **Workspace icon** offers Fins, Celestial, Crescent, Blossom, Sparkles, Eclipse, Crystal and Sunset. **Auto** restores the configured workspace style.
+
+Select a saved theme and click **+ Add icon** beside **Workspace icon**. Choose a still PNG up to 8 MiB and 4096 × 4096. Paper applies it immediately. Open Themes again to reuse it below the built-in icons. A simple transparent design works best at bar size. Paper keeps a small copy in `~/.local/share/kairo-paper/icons/` so the original can move.
+
+Each saved theme remembers its own settings. Try setting one to 90% and Celestial, switch to another theme, then switch back.
+
+### Colour modes
+
+Use Paper’s picker to trigger colour changes. External wallpaper commands bypass it.
 
 - **Automatic** is the fresh-install default. Paper samples the image locally, gives colourful regions more weight, and chooses a light or dark surface. A solid background, transparent image or neutral wallpaper falls back to Kairo Midnight.
 - **Presets** start with Midnight, followed by Petal, Lilac, Seafoam, Ink, Frost and Honey. Choose one to keep its colours when the image changes.
@@ -95,7 +105,3 @@ bash install.sh --update --profile ~/Downloads/paper.json --theme Custom
 - The source tree is an installer template. Do not launch its raw niri/config.kdl or shell.qml directly. The installer rewrites paths in the staged copy.
 - Brightness still uses the original laptop's intel_backlight and DDC bus 1. Verify hardware mappings on other machines before using the controls.
 - Use bash install.sh --uninstall outside Paper to archive Paper and remove its login files. Packages and preferences remain.
-
-## Verification
-
-The bundle is a test build based on the local Kairo working tree. Installer preflight, Niri validation, Fish and QML parsing, Fastfetch and offscreen bar checks ran locally. A real display-manager login, hardware, network retrieval and browser rendering still need testing. No live install was performed.
