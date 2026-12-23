@@ -14,6 +14,12 @@
   <a href="#screen-sharing">Screen sharing</a>
 </p>
 
+## v1.2.0 · The Framing Update
+
+**Kairo Paper now remembers how you frame each saved wallpaper and which icon you use on the workspace bar.** Choose from eight built-in icons or import a PNG once and reuse it across themes.
+
+[Try the new controls](#frame-your-own-wallpaper) · [Update Kairo Paper](#update-kairo-paper)
+
 ## Editions
 
 One repository. One installer. Two independent desktop experiences.
@@ -83,14 +89,19 @@ or open Quick Settings to choose your preferred appearance.
 
 ### Frame your own wallpaper
 
-Open **Quick Settings → Themes → Custom themes** and import a PNG or select a saved thumbnail.
-Use **Position** to shift a landscape image left or right and **Zoom** to scale it from 75% to 150%.
-Pick a **Workspace icon** below the slider. Switch themes and come back to restore your framing and icon.
-**Replace PNG** changes the image in the same gallery slot.
+Open **Quick Settings → Themes → Custom themes**. Select a saved thumbnail, or choose **+ Import PNG** and then **Save current…** to create a theme.
 
-Select a saved theme and click **+ Add icon** beside **Workspace icon**. Choose a still PNG up to 8 MiB and 4096 × 4096. Paper applies it immediately. Open Themes again to reuse it below the built-in icons. A simple transparent design works best at bar size. Paper keeps a small copy in `~/.local/share/kairo-paper/icons/` so the original can move.
+| Control | What it does |
+| --- | --- |
+| **Position** | Shift a landscape wallpaper up to 25% left or right. |
+| **Zoom** | Scale the wallpaper from 75% to 150%. Release the slider to apply. |
+| **Workspace icon** | Choose one of eight designs, pick an imported icon or select **Auto** to follow your workspace style. |
+| **Reset** | Restore the original position and 100% zoom while keeping your icon. |
+| **Replace PNG** | Swap the image in the same gallery slot. Paper keeps the icon and resets the framing. |
 
-Paper ships with Midnight, Sakura, Aurora, Eclipse, Frost and Sunset. Your own images stay in your local gallery.
+**Bring your own icon.** Click **+ Add icon** beside **Workspace icon** and choose a still PNG up to 8 MiB and 4096 × 4096 pixels. A simple shape on a transparent background works well at bar size. Paper applies it immediately and saves a small local copy. Reopen Themes to use it on another wallpaper. Importing the same icon again won’t add a duplicate.
+
+Try **90%** zoom with **Celestial**, then right-click the Kairo logo to cycle through wallpapers. When you come back, Paper restores both settings.
 
 ### Inspiration
 
@@ -157,10 +168,13 @@ bash paper/install.sh --check --yazi --cava
 bash paper/install.sh --install --yazi --cava
 ```
 
-For an existing Paper installation:
+### Update Kairo Paper
+
+From a clean checkout of this repository, pull the latest changes and refresh the installed Paper session. Add `--yazi --cava` to the update command if you want both optional tools.
 
 ```sh
-bash paper/install.sh --update --yazi --cava
+git pull --ff-only
+bash paper/install.sh --update
 ```
 
 ### Paper configuration locations
@@ -169,6 +183,7 @@ bash paper/install.sh --update --yazi --cava
 | --- | --- |
 | `~/.local/share/kairo-paper/Kairo-Dotfiles/` | Installed Paper runtime |
 | `~/.local/share/kairo-paper/themes/` | Custom themes |
+| `~/.local/share/kairo-paper/icons/` | Imported workspace icons |
 | `~/.config/kairo-paper/niri-custom.kdl` | Personal Niri settings |
 | `/usr/local/bin/kairo-paper-session-<uid>` | Paper session launcher |
 | `/usr/share/wayland-sessions/kairo-paper-<uid>.desktop` | Paper login entry |
