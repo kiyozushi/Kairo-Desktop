@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+export XDG_DATA_DIRS="/usr/local/share:/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
 set -eu
 export KOKEI_ROOT="$(dirname "$(realpath "$0")")"
 mapfile -t theme < <(python3 "$KOKEI_ROOT/rolls.py" env "${1:-}")

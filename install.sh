@@ -6,15 +6,23 @@ if (( EUID == 0 )); then
     echo "Run as your regular user. The installer calls sudo only where needed." >&2
     exit 1
 fi
-if [[ ! -x /usr/bin/python3 ]]; then
-    echo 'Install Python first with sudo pacman -S --needed python' >&2
-    exit 1
-fi
-
-# Direct edition selection.
+# Kairo Kōkei direct installer and Python bootstrap.
 if [[ ${1:-} == --kokei ]]; then
     shift
     export KAIRO_DIRECT_KOKEI=1
+
+    if [[ ! -x /usr/bin/python3 ]]; then
+        if [[ ! -x /usr/bin/pacman ]]; then
+            echo "Kōkei requires Arch Linux or EndeavourOS." >&2
+            exit 1
+        fi
+
+        echo "Python is missing. Installing the required runtime..."
+        sudo /usr/bin/pacman -S --needed python
+    fi
+elif [[ ! -x /usr/bin/python3 ]]; then
+    echo 'Install Python first with sudo pacman -S --needed python' >&2
+    exit 1
 fi
 if [[ ${1:-} == --paper ]]; then
     shift

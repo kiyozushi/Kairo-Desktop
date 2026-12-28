@@ -16,6 +16,83 @@ base = share / "kairo-kokei-alpha1"
 def run(*args):
     subprocess.run(args, check=True)
 
+
+CORE_PACKAGES = [
+    "swaync",
+    "libnotify",
+    "gsettings-desktop-schemas",
+    "xdg-desktop-portal-gtk",
+    "niri",
+    "quickshell",
+    "pyside6",
+    "fish",
+    "fastfetch",
+    "kitty",
+    "fuzzel",
+    "fontconfig",
+    "pipewire",
+    "wireplumber",
+    "playerctl",
+    "brightnessctl",
+    "wl-clipboard",
+    "procps-ng",
+    "util-linux",
+    "xdg-utils",
+]
+
+OPTIONAL_PACKAGES = [
+    "hyprlock",
+    "cava",
+    "yazi",
+    "thunar",
+    "libnotify",
+]
+
+
+def install_dependencies():
+    if not shutil.which("pacman"):
+        raise SystemExit("Kōkei requires an Arch-based system with pacman.")
+
+    result = subprocess.run(
+        ["pacman", "-T", *CORE_PACKAGES],
+        capture_output=True,
+        text=True,
+    )
+
+    if result.returncode not in (0, 127):
+        raise SystemExit("Could not query package dependencies.")
+
+    missing = result.stdout.split()
+
+    if not missing:
+        print("All core dependencies are installed.")
+        return
+
+    print("\nKōkei core dependencies:\n")
+
+    for package in CORE_PACKAGES:
+        status = "MISSING" if package in missing else "installed"
+        print(f"  {package:<20} {status}")
+
+    print(f"\n{len(missing)} packages need installing.")
+
+    answer = input("\nInstall missing dependencies? [y/N] ")
+
+    if answer.strip().lower() != "y":
+        raise SystemExit("Dependency installation cancelled.")
+
+    run("sudo", "-v")
+    run(
+        "sudo",
+        "pacman",
+        "-S",
+        "--needed",
+        *missing,
+    )
+
+    print("\nAll requested core dependencies installed.")
+
+
 def transaction(action):
     if os.geteuid() == 0:
         raise SystemExit("Run as your normal user.")
@@ -57,6 +134,40 @@ def active():
             continue
 
     return False
+
+
+def install_kokei_font():
+    # Shared user font, retained on uninstall like other dependencies.
+    data = Path(os.environ.get("XDG_DATA_HOME") or share)
+    if not data.is_absolute():
+        data = share
+    folder = data / "fonts" / "kairo-kokei"
+    if folder.is_symlink():
+        raise SystemExit(f"Refusing linked font directory: {folder}")
+    folder.mkdir(parents=True, exist_ok=True)
+    font = source / "DotMatrixMono-Regular.ttf"
+    dest = folder / font.name
+    if dest.is_symlink() or (dest.exists() and
+            (not dest.is_file() or dest.read_bytes() != font.read_bytes())):
+        raise SystemExit(f"Existing font differs or is linked: {dest}")
+    created = False
+    try:
+        if not dest.exists():
+            with tempfile.TemporaryDirectory(dir=folder) as tmp:
+                candidate = Path(tmp) / font.name
+                shutil.copyfile(font, candidate)
+                os.link(candidate, dest)
+                created = True
+        run("fc-cache", "-f", str(folder))
+        family = subprocess.check_output(
+            ["fc-match", "-f", "%{family[0]}", "DotMatrix Mono"], text=True)
+        if family.strip() != "DotMatrix Mono":
+            raise SystemExit(f"Fontconfig selected {family} instead of DotMatrix Mono.")
+    except BaseException:
+        if created:
+            dest.unlink(missing_ok=True)
+        raise
+    print("DotMatrix Mono available to Kitty.")
 
 
 def deploy(action):
@@ -102,6 +213,8 @@ def deploy(action):
             if not target.is_file() or target.read_bytes() != origin.read_bytes():
                 raise SystemExit(f"Existing session file differs: {target}")
 
+
+    install_dependencies()
     run("bash", str(source / "install.sh"), "--check")
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
@@ -167,6 +280,8 @@ def deploy(action):
                         "sudo", "install", "-Dm" + mode,
                         str(origin), str(target)
                     )
+
+            install_kokei_font()
 
         except BaseException:
             print("Deployment failed. Attempting rollback...")
