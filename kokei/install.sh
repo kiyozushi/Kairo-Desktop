@@ -12,6 +12,7 @@ start=/usr/local/bin/kairo-kokei-session
 }
 
 CORE_PACKAGES=(
+    wf-recorder ffmpeg libpulse
     swaync libnotify gsettings-desktop-schemas xdg-desktop-portal-gtk
     python niri quickshell pyside6 fish fastfetch kitty fuzzel
     fontconfig pipewire wireplumber playerctl brightnessctl
@@ -45,7 +46,7 @@ if [[ ${1:-} == "--check" ]]; then
     fi
 fi
 
-for cmd in niri niri-session python3 fish fastfetch kitty fuzzel flock systemctl fc-match; do
+for cmd in niri niri-session python3 fish fastfetch kitty fuzzel flock systemctl fc-match wf-recorder ffprobe pactl; do
     command -v "$cmd" >/dev/null || {
         echo "Missing command: $cmd"
         exit 1
@@ -61,7 +62,7 @@ python3 -c 'from PySide6.QtQuick import QQuickView'
 niri validate -c "$PWD/session/config.kdl"
 fish -n terminal/start.fish
 
-for f in wallpapers/{1..6}.jpg DotMatrixMono-Regular.ttf; do
+for f in session/kokei_record.py wallpapers/{1..6}.jpg DotMatrixMono-Regular.ttf; do
     test -s "$f" || {
         echo "Missing file: $f"
         exit 1
