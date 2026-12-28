@@ -10,7 +10,7 @@ helper='session/kokei_keys.py'
 marker='// Kōkei personal shortcuts v1'
 scripts=home/'.local/bin'
 tools={'clipboard':['clipboard_menu.sh'],'emoji':['launcher.sh','emoji'],
-       'record':['record.sh'],'notifications':['notif.sh','toggle'],'power':['shutdown.sh']}
+       'notifications':['notif.sh','toggle'],'power':['shutdown.sh']}
 panels=['fetch','wave','files']
 
 def notice(msg):
@@ -19,6 +19,8 @@ def notice(msg):
         sp.run(['notify-send','Kairo Kōkei',msg])
 
 def run_tool(mode):
+    if mode=='record':
+        os.execl(sys.executable,sys.executable,str(Path(__file__).with_name('kokei_record.py')))
     if mode=='notifications':
         os.execlp('python3','python3',str(live/'kokei_notify.py'),'toggle')
     if mode in tools:

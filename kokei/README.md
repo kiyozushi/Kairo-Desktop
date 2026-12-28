@@ -89,6 +89,19 @@ Kairo Kōkei in your login manager.
 See [session/config.kdl](session/config.kdl) for the
 complete Niri configuration.
 
+## Screen recording · v1.3.1
+
+Press **Super + F11** and select a display. **Video only** is the default.
+**Desktop audio** also captures the default playback device when a
+PulseAudio-compatible server is available. Neither mode requests a microphone.
+Press **Esc** to cancel the picker or **Super + F11** again to stop recording.
+Clips go to `~/Videos/Kōkei/` as timestamped MP4 files. The whole selected
+display is recorded, including any visible notifications.
+
+The installer adds wf-recorder, FFmpeg and libpulse. No HakuSpace scripts
+are needed for recording. If upgrading from v1.3.0, follow Updating below.
+The stock shortcut works with the existing Niri configuration.
+
 ## Configuration
 
 | Location | Purpose |

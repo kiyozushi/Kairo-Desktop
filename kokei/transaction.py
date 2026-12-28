@@ -18,6 +18,9 @@ def run(*args):
 
 
 CORE_PACKAGES = [
+    "wf-recorder",
+    "ffmpeg",
+    "libpulse",
     "swaync",
     "libnotify",
     "gsettings-desktop-schemas",
