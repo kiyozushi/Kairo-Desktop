@@ -6,12 +6,24 @@ if (( EUID == 0 )); then
     echo "Run as your regular user. The installer calls sudo only where needed." >&2
     exit 1
 fi
-if [[ ! -x /usr/bin/python3 ]]; then
+# Kairo Kōkei direct installer and Python bootstrap.
+if [[ ${1:-} == --kokei ]]; then
+    shift
+    export KAIRO_DIRECT_KOKEI=1
+
+    if [[ ! -x /usr/bin/python3 ]]; then
+        if [[ ! -x /usr/bin/pacman ]]; then
+            echo "Kōkei requires Arch Linux or EndeavourOS." >&2
+            exit 1
+        fi
+
+        echo "Python is missing. Installing the required runtime..."
+        sudo /usr/bin/pacman -S --needed python
+    fi
+elif [[ ! -x /usr/bin/python3 ]]; then
     echo 'Install Python first with sudo pacman -S --needed python' >&2
     exit 1
 fi
-
-# Direct edition selection.
 if [[ ${1:-} == --paper ]]; then
     shift
     exec /usr/bin/bash "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/paper/install.sh" "$@"
@@ -288,12 +300,13 @@ def show_editions(position):
     editions=[
         ("1","Kairo Desktop","Modern / Dynamic"),
         ("2","Kairo Paper","Retro / Expressive"),
+        ("3","Kairo Kōkei","Industrial / Photographic"),
         ("Q","Exit","")
     ]
 
     rows=[]
     for index,(number,label,hint) in enumerate(editions):
-        ink="df9da9" if index==1 else a
+        ink="ff4937" if index==2 else ("df9da9" if index==1 else a)
         rows.append((
             option(number,label,index==position,ink),
             tone(hint,ink if index==position else muted)
@@ -301,7 +314,7 @@ def show_editions(position):
 
     box(rows)
     emit()
-    emit(tone("Both editions can coexist.",muted))
+    emit(tone("All three editions can coexist.",muted))
     emit(tone("Each has its own login session.",muted))
     emit()
     emit(tone("↑ ↓ Move    Enter Select    Q Exit",muted))
@@ -318,14 +331,14 @@ def edition_menu():
             if key in ("q","quit","back","0"):
                 return None
 
-            if key in ("1","2"):
+            if key in ("1","2","3"):
                 position=int(key)-1
                 continue
 
             if key=="enter":
-                return ("desktop","paper",None)[position]
+                return ("desktop","paper","kokei",None)[position]
 
-            position=nav(position,key,3)
+            position=nav(position,key,4)
     finally:
         print("\033[?25h\033[?1049l",end="",flush=True)
 
@@ -822,6 +835,28 @@ def transaction(action):
     print("Graphical login and hardware still need a live test.")
 
 try:
+    if os.getenv("KAIRO_DIRECT_KOKEI"):
+        if args.theme or args.share_now or args.fix_login:
+            parser.error("Unsupported Kokei option.")
+
+        action = next((key for key in ("check", "install", "update", "uninstall") if getattr(args, key)), None)
+
+        if action == "check" or (action is None and not interactive and not preview):
+            sys.exit(subprocess.call(["bash", str(src/"kokei/install.sh"), "--check"]))
+
+        if action in ("install", "update"):
+            sys.exit(subprocess.call([sys.executable, str(src/"kokei/transaction.py"), action]))
+
+        if action == "uninstall":
+            sys.exit(subprocess.call([sys.executable, str(src/"kokei/uninstall.py")]))
+
+        exec(compile(
+            (src/"kokei/installer_ui.py").read_text(),
+            "installer_ui.py", "exec"
+        ), globals())
+        kokei_menu()
+        sys.exit(0)
+
     if args.share_now or args.fix_login:
         if args.theme: parser.error("Theme selection does not apply to repair.")
         if args.fix_login: migrate_login()
@@ -834,6 +869,14 @@ try:
             edition=edition_menu()
 
             if edition is None:
+                sys.exit(0)
+
+            if edition=="kokei":
+                exec(compile(
+                    (src/"kokei/installer_ui.py").read_text(),
+                    "installer_ui.py", "exec"
+                ), globals())
+                kokei_menu()
                 sys.exit(0)
 
             if edition=="paper":

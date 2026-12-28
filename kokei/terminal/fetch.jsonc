@@ -1,0 +1,5 @@
+{
+ "logo":{"type":"file","padding":{"right":3}},
+ "display":{"separator":"  /  "},
+ "modules":["title","os","kernel","wm","shell","terminal","memory","uptime"]
+}

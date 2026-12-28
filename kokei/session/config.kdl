@@ -1,0 +1,188 @@
+spawn-at-startup "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-intro/start.py\" --play"
+spawn-at-startup "sh" "-c" "exec \"$(command -v qs || command -v quickshell)\" -n -p \"$HOME/.local/share/kairo-kokei-archive/shell.qml\""
+spawn-at-startup "sh" "-c" "exec \"$(command -v qs || command -v quickshell)\" -n -p \"$HOME/.local/share/kairo-kokei-power/shell.qml\""
+input {
+    focus-follows-mouse
+    touchpad {
+        tap
+    }
+}
+layout {
+    always-center-single-column
+    center-focused-column "on-overflow"
+    gaps 16
+    default-column-width { proportion 0.5; }
+    focus-ring {
+        width 2
+        active-color "#fff8eb"
+        inactive-color "#302e2a"
+    }
+}
+hotkey-overlay { skip-at-startup; }
+spawn-at-startup "sh" "-c" "exec bash \"$HOME/.local/share/kairo-kokei-alpha1/shell.sh\""
+// Kōkei personal shortcuts v1
+window-rule {
+    match app-id="^kokei-fetch$"
+    open-floating true
+    default-column-width { proportion 0.46; }
+    default-window-height { proportion 0.39; }
+    default-floating-position x=32 y=36 relative-to="top-left"
+}
+window-rule {
+    match app-id="^kokei-wave$"
+    open-floating true
+    default-column-width { proportion 0.46; }
+    default-window-height { proportion 0.21; }
+    default-floating-position x=32 y=24 relative-to="bottom-left"
+}
+window-rule {
+    match app-id="^kokei-files$"
+    open-floating true
+    default-column-width { proportion 0.45; }
+    default-window-height { proportion 0.64; }
+    default-floating-position x=32 y=36 relative-to="top-right"
+}
+binds {
+    Mod+I repeat=false hotkey-overlay-title="Kōkei Studio" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_studio.py\" --open"; }
+    // Kokei volume aliases
+    F2 allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    F3 allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    Mod+L repeat=false hotkey-overlay-title="Lock • Kōkei Darkroom" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/darkroom.py\" --lock"; }
+    Mod+Q repeat=false hotkey-overlay-title="Kōkei terminal" { spawn "sh" "-c" "exec bash \"$HOME/.local/share/kairo-kokei-alpha1/terminal.sh\""; }
+    Mod+Shift+Return repeat=false hotkey-overlay-title="Fallback Kitty" { spawn "kitty"; }
+    Mod+C repeat=false hotkey-overlay-title="Close window" { close-window; }
+    Mod+R repeat=false hotkey-overlay-title="Kōkei applications" { spawn "sh" "-c" "\"$(command -v qs || command -v quickshell)\" ipc -p \"$HOME/.local/share/kairo-kokei-power/shell.qml\" call kokeiHub applications || exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_launcher.py\" --open"; }
+    Mod+Ctrl+R repeat=false hotkey-overlay-title="Launcher" { spawn "fuzzel" "--font=DotMatrix Mono:size=13" "--background=101012f5" "--text-color=fff8ebff" "--selection-color=fff8ebff" "--selection-text-color=101012ff" "--border-radius=0"; }
+    Mod+Space repeat=false hotkey-overlay-title="Contact Sheet" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/choose.py\""; }
+    Mod+Shift+R repeat=false hotkey-overlay-title="Start Kōkei shell" { spawn "sh" "-c" "exec bash \"$HOME/.local/share/kairo-kokei-alpha1/shell.sh\""; }
+    Mod+Y repeat=false hotkey-overlay-title="Contact Sheet" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/choose.py\""; }
+    Mod+Shift+Y repeat=false hotkey-overlay-title="Contact Sheet" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/choose.py\""; }
+    Mod+B repeat=false hotkey-overlay-title="Browser" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run browser"; }
+    Mod+E repeat=false hotkey-overlay-title="File manager" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run manager"; }
+    Mod+Shift+T repeat=false hotkey-overlay-title="Floating terminal" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run fetch"; }
+    Mod+Shift+V repeat=false hotkey-overlay-title="Cava" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run wave"; }
+    Mod+T repeat=false hotkey-overlay-title="Cava" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run wave"; }
+    Mod+Shift+E repeat=false hotkey-overlay-title="Yazi" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run files"; }
+    Mod+Shift+P repeat=false hotkey-overlay-title="Toggle floating group" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run layout"; }
+    Mod+V repeat=false hotkey-overlay-title="Kōkei Archive" { spawn "sh" "-c" "\"$(command -v qs || command -v quickshell)\" ipc -p \"$HOME/.local/share/kairo-kokei-archive/shell.qml\" call archive toggle || python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run clipboard"; }
+    Mod+Slash repeat=false hotkey-overlay-title="Emoji" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run emoji"; }
+    Mod+N repeat=false hotkey-overlay-title="Notifications" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run notifications"; }
+    Mod+F11 repeat=false hotkey-overlay-title="Screen recording" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run record"; }
+    Mod+Shift+Q repeat=false hotkey-overlay-title="Kōkei Power" { spawn "sh" "-c" "exec \"$(command -v qs || command -v quickshell)\" ipc -p \"$HOME/.local/share/kairo-kokei-power/shell.qml\" call kokeiHub power"; }
+    Mod+Alt+R repeat=false hotkey-overlay-title="Reload Kōkei config" { spawn "niri" "msg" "action" "load-config-file"; }
+    Ctrl+Alt+Delete repeat=false hotkey-overlay-title="Log out" { quit; }
+    Alt+Tab repeat=false hotkey-overlay-title="Overview" { toggle-overview; }
+    Mod+F repeat=false { maximize-column; }
+    Mod+Shift+F repeat=false { fullscreen-window; }
+    Mod+Alt+F repeat=false { maximize-window-to-edges; }
+    Mod+M repeat=false { maximize-window-to-edges; }
+    Mod+W repeat=false { toggle-window-floating; }
+    Mod+G repeat=false { toggle-overview; }
+    Mod+Shift+Slash repeat=false { show-hotkey-overlay; }
+    Mod+Alt+S repeat=false { screenshot; }
+    Mod+Alt+Shift+S repeat=false { screenshot-screen; }
+    Mod+P repeat=false { screenshot; }
+    Mod+Alt+P repeat=false { screenshot-window; }
+    Mod+Ctrl+Shift+P repeat=false { screenshot-screen; }
+    Mod+A { focus-column-left; }
+    Mod+S { focus-column-right; }
+    Mod+Shift+A { swap-window-left; }
+    Mod+Shift+S { swap-window-right; }
+    Mod+D { set-column-width "+10%"; }
+    Mod+Shift+D { set-column-width "-10%"; }
+    Mod+Left { focus-column-left; }
+    Mod+Shift+Left { focus-monitor-left; }
+    Mod+Ctrl+Left { focus-monitor-left; }
+    Mod+Alt+Left { move-window-to-monitor-left; }
+    Mod+WheelScrollLeft cooldown-ms=150 { focus-column-left; }
+    Mod+Ctrl+WheelScrollLeft cooldown-ms=150 { move-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Shift+Right { focus-monitor-right; }
+    Mod+Ctrl+Right { focus-monitor-right; }
+    Mod+Alt+Right { move-window-to-monitor-right; }
+    Mod+WheelScrollRight cooldown-ms=150 { focus-column-right; }
+    Mod+Ctrl+WheelScrollRight cooldown-ms=150 { move-column-right; }
+    Mod+Up { focus-workspace-up; }
+    Mod+Shift+Up { focus-monitor-up; }
+    Mod+Ctrl+Up { focus-monitor-up; }
+    Mod+Alt+Up { move-window-to-monitor-up; }
+    Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollUp cooldown-ms=150 { move-column-to-workspace-up; }
+    Mod+Down { focus-workspace-down; }
+    Mod+Shift+Down { focus-monitor-down; }
+    Mod+Ctrl+Down { focus-monitor-down; }
+    Mod+Alt+Down { move-window-to-monitor-down; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Shift+WheelScrollUp { focus-column-left; }
+    Mod+Ctrl+Shift+WheelScrollUp { move-column-left; }
+    Mod+Shift+WheelScrollDown { focus-column-right; }
+    Mod+Ctrl+Shift+WheelScrollDown { move-column-right; }
+    Mod+1 { focus-workspace 1; }
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "set" "+5%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+    XF86AudioMicMute allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86AudioPlay allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPause allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioStop allow-when-locked=true { spawn "playerctl" "stop"; }
+    XF86AudioPrev allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86AudioNext allow-when-locked=true { spawn "playerctl" "next"; }
+}
+// Kōkei · motion and framing
+animations {
+    workspace-switch { duration-ms 245; curve "ease-out-cubic"; }
+    horizontal-view-movement { duration-ms 210; curve "ease-out-cubic"; }
+    window-open { duration-ms 175; curve "ease-out-cubic"; }
+    window-close { duration-ms 125; curve "ease-out-quad"; }
+    window-movement { duration-ms 195; curve "ease-out-cubic"; }
+    window-resize { duration-ms 185; curve "ease-out-cubic"; }
+    overview-open-close { duration-ms 225; curve "ease-out-cubic"; }
+}
+window-rule {
+    match app-id=r#"^(firefox|firefox-developer-edition|chromium|org.mozilla.firefox)$"#
+    exclude title="^Picture-in-Picture$"
+    default-column-width { proportion 0.72; }
+}
+window-rule {
+    match app-id=r#"^(pavucontrol|org.pulseaudio.pavucontrol|blueman-manager|nm-connection-editor|org.gnome.Calculator|qalculate-gtk)$"#
+    open-floating true
+}
+window-rule {
+    match title="^Picture-in-Picture$"
+    open-floating true
+    default-column-width { proportion 0.28; }
+    default-floating-position x=24 y=24 relative-to="bottom-right"
+}
+
+// Kōkei Film Studio placement v2
+window-rule {
+    match title="^Kōkei • Contact Sheet$"
+    open-fullscreen true
+    open-focused true
+}
+
+// Kokei Studio window
+window-rule {
+    match app-id=r#"^kokei-studio$"#
+    open-floating true
+}

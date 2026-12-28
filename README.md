@@ -1,7 +1,7 @@
 <h1 align="center">Kairo Desktop</h1>
 
 <p align="center">
-  Two distinct Wayland desktop experiences for Arch Linux and EndeavourOS.<br>
+  Three distinct Wayland desktop experiences for Arch Linux and EndeavourOS.<br>
   Built with <strong>Niri</strong> and <strong>Quickshell</strong>.
 </p>
 
@@ -22,19 +22,19 @@
 
 ## Editions
 
-One repository. One installer. Two independent desktop experiences.
+One repository. One installer. Three independent desktop experiences.
 
-| | Kairo Desktop | Kairo Paper |
-| --- | --- | --- |
-| Style | Modern / Dynamic | Retro / Expressive |
-| Interface | Rounded surfaces | Sharp borders and hard shadows |
-| Themes | Six integrated themes | Seven presets, automatic and custom |
-| Wallpapers | Integrated theme wallpapers | Dynamic wallpaper colour extraction |
-| Terminal | Integrated Kitty and Fish | Floating terminal layout |
-| File manager | Thunar | Thunar and optional Yazi |
-| Login session | Kairo Desktop | Kairo Paper |
+| | Kairo Desktop | Kairo Paper | Kairo Kōkei |
+| --- | --- | --- | --- |
+| Style | Modern / Dynamic | Retro / Expressive | Industrial / Photographic |
+| Interface | Rounded surfaces | Sharp borders and hard shadows | Minimal photographic interface |
+| Themes | Six integrated themes | Presets, automatic and custom | Six photographic rolls and custom rolls |
+| Wallpapers | Integrated themes | Dynamic colour extraction | Photographic collection |
+| Terminal | Integrated Kitty and Fish | Floating terminal layout | DotMatrix and live palettes |
+| File manager | Thunar | Thunar and optional Yazi | File manager and Yazi |
+| Login session | Kairo Desktop | Kairo Paper | Kairo Kōkei |
 
-Both editions can coexist without replacing your existing desktop
+All three editions can coexist without replacing your existing desktop
 or each other's configuration.
 
 ## Kairo Desktop
@@ -111,6 +111,47 @@ Kairo Paper takes visual inspiration from
 See the [dedicated Kairo Paper documentation](paper/README.md)
 for configuration and customisation.
 
+## Kairo Kōkei
+
+**Alpha 01 · Industrial / Photographic**
+
+A photography-led Wayland desktop combining industrial typography,
+minimal interfaces and synchronised colour palettes.
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="kokei/wallpapers/1.jpg"><br><strong>01 Signal</strong></td>
+<td align="center" width="33%"><img src="kokei/wallpapers/2.jpg"><br><strong>02 Phosphor</strong></td>
+<td align="center" width="33%"><img src="kokei/wallpapers/3.jpg"><br><strong>03 Amber</strong></td>
+</tr>
+<tr>
+<td align="center"><img src="kokei/wallpapers/4.jpg"><br><strong>04 Carbon</strong></td>
+<td align="center"><img src="kokei/wallpapers/5.jpg"><br><strong>05 Blueprint</strong></td>
+<td align="center"><img src="kokei/wallpapers/6.jpg"><br><strong>06 Thermal</strong></td>
+</tr>
+</table>
+
+### Kōkei features
+
+- Six photographic rolls with coordinated colour palettes.
+- Custom photographic rolls through Kōkei Studio.
+- Contact Sheet for visual roll selection.
+- Kōkei Archive.
+- Darkroom lock screen.
+- Dedicated application launcher, power menu and notifications.
+- Integrated media and system controls.
+- Live terminal palette and Fish prompt synchronisation.
+- DotMatrix typography and custom Fastfetch branding.
+- Optional Signal animation for the Ly login manager.
+- Independent login session and persistent preferences.
+
+> [!IMPORTANT]
+> Kōkei is currently in Alpha. Keep another working desktop
+> available and report any issues you encounter.
+
+See the [Kōkei documentation](kokei/README.md) and
+[photography and font credits](kokei/WALLPAPERS.md).
+
 ## Install
 
 Each Kairo edition adds its own **separate login session**. You can switch back to your existing desktop at the login screen. Kairo runs its own Kitty, Fish and Fastfetch configuration without replacing your usual dotfiles.
@@ -130,10 +171,10 @@ bash install.sh --check
 bash install.sh
 ```
 
-1. Select **Kairo Desktop** or **Kairo Paper** from the edition selector.
+1. Select **Kairo Desktop**, **Kairo Paper** or **Kairo Kōkei** from the edition selector.
 2. For Desktop, open **Choose theme**. **All themes** keeps your saved choice and defaults to Midnight on a fresh setup. Picking a specific theme sets the starting look. All six are included either way.
 3. Select **Install**, review the package list and type `INSTALL` to confirm. The installer requests sudo for missing system packages and the login files.
-4. Save your work, log out and select **Kairo Desktop** or **Kairo Paper** in your login manager.
+4. Save your work, log out and select **Kairo Desktop**, **Kairo Paper** or **Kairo Kōkei** in your login manager.
 
 <details>
 <summary>Where does Kairo put its files?</summary>
@@ -158,6 +199,19 @@ You can bypass the edition selector using explicit commands.
 | Install | `bash install.sh --install` | `bash paper/install.sh --install` |
 | Update | `bash install.sh --update` | `bash paper/install.sh --update` |
 | Remove | `bash install.sh --uninstall` | `bash paper/install.sh --uninstall` |
+
+### Kōkei direct commands
+
+```sh
+bash install.sh --kokei --preview
+bash install.sh --kokei --check
+bash install.sh --kokei --install
+bash install.sh --kokei --update
+bash install.sh --kokei --uninstall
+```
+
+Run updates and removal from another desktop session.
+Review missing dependencies before installation.
 
 ### Paper optional tools
 
@@ -189,8 +243,8 @@ bash paper/install.sh --update
 | `/usr/share/wayland-sessions/kairo-paper-<uid>.desktop` | Paper login entry |
 
 The remaining sections describe the original Kairo Desktop.
-For Paper-specific shortcuts and configuration, see the
-[Paper README](paper/README.md).
+For edition-specific shortcuts and configuration, see the
+[Paper README](paper/README.md) or [Kōkei README](kokei/README.md).
 
 ## First login
 
