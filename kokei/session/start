@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -eu
+base="$HOME/.local/share/kairo-kokei-alpha1"
+if [[ ! -r "$base/session/config.kdl" ]]; then
+    echo "Kairo Kōkei is not installed for this user." >&2
+    exit 1
+fi
+mkdir -p "$HOME/.local/state/kairo-kokei"
+exec >>"$HOME/.local/state/kairo-kokei/session.log" 2>&1
+export NIRI_CONFIG="$base/session/config.kdl"
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=niri
+niri validate -c "$NIRI_CONFIG"
+if systemctl --user is-active -q niri.service; then exit 1; fi
+cleanup() {
+    systemctl --user unset-environment NIRI_CONFIG || true
+}
+trap cleanup EXIT
+systemctl --user set-environment "NIRI_CONFIG=$NIRI_CONFIG"
+niri-session

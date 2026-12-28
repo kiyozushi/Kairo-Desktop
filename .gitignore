@@ -1,0 +1,9 @@
+
+# Kōkei development leftovers
+/connect_kokei.py
+/patch_kokei.py
+/portable_kokei.py
+__pycache__/
+*.pyc
+*.before-*
+*.bak

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Kairo Kōkei
+Comment=Photographic Niri desktop
+Exec=/usr/local/bin/kairo-kokei-session
+Type=Application
+DesktopNames=niri;
