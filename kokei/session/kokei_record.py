@@ -64,7 +64,7 @@ def record(control, output, audio):
             try:
                 child.wait(timeout=0.6)
             except sp.TimeoutExpired:
-                notify(f'Recording {output} · Super + F11 to stop')
+                notify(f'Recording {output} · Press the recording shortcut again to stop')
             while child.poll() is None:
                 if os.fstat(control.fileno()).st_size:
                     stopping = True

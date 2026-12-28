@@ -125,7 +125,7 @@ def build(old):
     for k,title in [('Q','Kōkei terminal'),('Shift+Return','Fallback Kitty'),('C','Close window'),('R','Launcher'),('Space','Contact Sheet'),('Shift+R','Start Kōkei shell')]:
         spawn('Mod+'+k,original('Mod+'+k),title)
     for k in ['Y','Shift+Y']: spawn('Mod+'+k,original('Mod+Space'),'Contact Sheet')
-    for k,m,title in [('B','browser','Browser'),('E','manager','File manager'),('Shift+T','fetch','Floating terminal'),('Shift+V','wave','Cava'),('T','wave','Cava'),('Shift+E','files','Yazi'),('Shift+P','layout','Toggle floating group'),('V','clipboard','Clipboard'),('Slash','emoji','Emoji'),('N','notifications','Notifications'),('F11','record','Screen recording'),('Shift+Q','power','Power menu')]:
+    for k,m,title in [('B','browser','Browser'),('E','manager','File manager'),('Shift+T','fetch','Floating terminal'),('Shift+V','wave','Cava'),('T','wave','Cava'),('Shift+E','files','Yazi'),('Shift+P','layout','Toggle floating group'),('V','clipboard','Clipboard'),('Slash','emoji','Emoji'),('N','notifications','Notifications'),('grave','record','Screen recording'),('Shift+Q','power','Power menu')]:
         script('Mod+'+k,m,title)
     spawn('Mod+Alt+R','spawn "niri" "msg" "action" "load-config-file"','Reload Kōkei config')
     spawn('Ctrl+Alt+Delete','quit','Log out')

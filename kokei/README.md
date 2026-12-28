@@ -82,7 +82,7 @@ Kairo Kōkei in your login manager.
 | Super + E | File manager |
 | Super + T | Audio visualiser |
 | Super + Shift + E | Yazi |
-| Super + F11 | Screen recording |
+| Super + \` (backtick) | Screen recording |
 | Alt + Tab | Workspace overview |
 | Ctrl + Alt + Delete | Log out |
 
@@ -91,16 +91,19 @@ complete Niri configuration.
 
 ## Screen recording · v1.3.1
 
-Press **Super + F11** and select a display. **Video only** is the default.
+Press **Super + \` (backtick)** and select a display. **Video only** is the default.
 **Desktop audio** also captures the default playback device when a
 PulseAudio-compatible server is available. Neither mode requests a microphone.
-Press **Esc** to cancel the picker or **Super + F11** again to stop recording.
+Press **Esc** to cancel the picker or **Super + \` (backtick)** again to stop recording.
 Clips go to `~/Videos/Kōkei/` as timestamped MP4 files. The whole selected
 display is recorded, including any visible notifications.
 
 The installer adds wf-recorder, FFmpeg and libpulse. No HakuSpace scripts
 are needed for recording. If upgrading from v1.3.0, follow Updating below.
-The stock shortcut works with the existing Niri configuration.
+Updates preserve your Niri bindings. If you previously used Super + F11,
+it still works. To switch, replace `Mod+F11` with `Mod+grave` on the
+screen recording line in `~/.local/share/kairo-kokei-alpha1/session/config.kdl`
+after checking that the new shortcut is free.
 
 ## Configuration
 

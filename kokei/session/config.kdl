@@ -67,7 +67,7 @@ binds {
     Mod+V repeat=false hotkey-overlay-title="Kōkei Archive" { spawn "sh" "-c" "\"$(command -v qs || command -v quickshell)\" ipc -p \"$HOME/.local/share/kairo-kokei-archive/shell.qml\" call archive toggle || python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run clipboard"; }
     Mod+Slash repeat=false hotkey-overlay-title="Emoji" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run emoji"; }
     Mod+N repeat=false hotkey-overlay-title="Notifications" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run notifications"; }
-    Mod+F11 repeat=false hotkey-overlay-title="Screen recording" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run record"; }
+    Mod+grave repeat=false hotkey-overlay-title="Screen recording" { spawn "sh" "-c" "exec python3 \"$HOME/.local/share/kairo-kokei-alpha1/session/kokei_keys.py\" --run record"; }
     Mod+Shift+Q repeat=false hotkey-overlay-title="Kōkei Power" { spawn "sh" "-c" "exec \"$(command -v qs || command -v quickshell)\" ipc -p \"$HOME/.local/share/kairo-kokei-power/shell.qml\" call kokeiHub power"; }
     Mod+Alt+R repeat=false hotkey-overlay-title="Reload Kōkei config" { spawn "niri" "msg" "action" "load-config-file"; }
     Ctrl+Alt+Delete repeat=false hotkey-overlay-title="Log out" { quit; }
